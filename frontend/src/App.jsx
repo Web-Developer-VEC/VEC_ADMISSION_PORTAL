@@ -1,12 +1,11 @@
-import { useState } from 'react'
+import React from "react";
+import { BrowserRouter } from "react-router-dom";
+import AppRoute from "./AppRoutes";
 
-function App() {
-
+export default function App() {
   return (
-    <>
-      <h1>Hello App</h1>
-    </>
-  )
+    <BrowserRouter>
+      <AppRoute />
+    </BrowserRouter>
+  );
 }
-
-export default App
