@@ -1,10 +1,11 @@
 import { useState } from 'react'
-
+import StudentQuery from './pages/student/querycard';
+<component></component>
 function App() {
 
   return (
     <>
-      <h1>Hello App</h1>
+      <StudentQuery />
     </>
   )
 }
