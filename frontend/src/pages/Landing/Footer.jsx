@@ -59,9 +59,7 @@ function Footer() {
 
 
         {/* Social */}
-
         <div className={styles.social}>
-
           <h4>Follow Us</h4>
 
           <div className={styles.icons}>
@@ -70,16 +68,33 @@ function Footer() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <FaInstagram size={20} color="white" />
+              <FaInstagram size={20} />
             </a>
 
-        <a href="https://www.instagram.com/vec_chennai/" target="_blank" rel="noopener noreferrer"><FaInstagram size={20} color="white"/></a>
+            <a
+              href="https://www.linkedin.com/school/velammal-engineering-college/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaLinkedin size={20} />
+            </a>
 
-        <a href="https://www.linkedin.com/school/velammal-engineering-college/" target="_blank" rel="noopener noreferrer"><FaLinkedin size={20} color="white"/></a>
-        <a href="https://x.com/VelammalEnggC" target="_blank" rel="noopener noreferrer"><FaXTwitter size={20} color="white"/></a>
-        <a href="https://www.facebook.com/velammalengineeringcollege" target="_blank" rel="noopener noreferrer"><FaFacebookF size={20} color="white"/></a>
-        </div>
+            <a
+              href="https://x.com/VelammalEnggC"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaXTwitter size={20} />
+            </a>
 
+            <a
+              href="https://www.facebook.com/velammalengineeringcollege"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaFacebookF size={20} />
+            </a>
+          </div>
         </div>
 
       </div>
