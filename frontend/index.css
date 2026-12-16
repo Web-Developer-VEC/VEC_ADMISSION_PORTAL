@@ -1,6 +1,19 @@
 @import "tailwindcss";
 
-@theme {
+:root {
+  --primary: #FFFFFF;
+  --secondary: #FDCC03;
+  --accent: #800000;
+  --text: #000000;
+  --gray: #808080;
+
+  --dark-primary: #1A1A1A;
+  --dark-secondary: #D4AF37;
+  --dark-accent: #70C1FF;
+  --dark-text: #F0F0F0;
+  --dark-surface: #212121;
+  --dark-border: #1A202C;
+
   --font-sans: "Poppins", sans-serif;
 }
 

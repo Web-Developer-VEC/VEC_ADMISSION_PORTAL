@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 
-import LandingPage from "./pages/Landing/LandingPage";
+import LandingPage from "./pages/Landing/Landing";
 import AdminDashboard from "./pages/admin/Admindashboard";
 import StudentDashboard from "./pages/student/studentdashboard";
 import Communication from "./pages/student/Communication";
@@ -16,7 +16,7 @@ const AppRoutes = () => {
 
       <Route path="/student" element={<StudentDashboard />} />
 
-      <Route path="/student/communication" element={<Communication />} />
+      <Route path="/student/history" element={<History />} />
       
       <Route path="/student/querycard" element={<QueryCard/>}/>
 

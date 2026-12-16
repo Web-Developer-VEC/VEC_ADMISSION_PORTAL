@@ -5,17 +5,18 @@ import {
   MessageSquareText,
   PhoneCall,
   Search,
+  Eye,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-import { DEMO_COMMUNICATIONS } from "../../data/mockCommunications";
-import CommunicationModal from "../../components/CommunicationModal";
-import "./Communication.css";
+import { DEMO_COMMUNICATIONS } from "../../data/mockHistory";
+import CommunicationModal from "../../components/HistoryModal";
+import "./History.css";
 
-export default function Communication() {
+export default function History() {
   const [communications, setCommunications] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Filter states
   const [selectedYear, setSelectedYear] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("");
 
@@ -24,13 +25,10 @@ export default function Communication() {
     month: "",
   });
 
-  // Selected communication for modal
   const [selectedComm, setSelectedComm] = useState(null);
 
-  // Demo data (replace with backend API later)
+  // Load demo communications
   useEffect(() => {
-    setLoading(true);
-
     const timer = setTimeout(() => {
       setCommunications(DEMO_COMMUNICATIONS);
       setLoading(false);
@@ -38,8 +36,9 @@ export default function Communication() {
 
     return () => clearTimeout(timer);
   }, []);
+  const navigate = useNavigate();
 
-  // Apply filters
+  // Search filters
   const handleSearch = (e) => {
     e.preventDefault();
 
@@ -64,7 +63,7 @@ export default function Communication() {
     });
   }, [communications, appliedFilters]);
 
-  // Group communications by month and year
+  // Group by month and year
   const groupedCommunications = useMemo(() => {
     const groups = {};
 
@@ -89,17 +88,17 @@ export default function Communication() {
     });
   };
 
-  // Communication type icons
+  // Communication icons
   const renderTypeIcon = (type) => {
     if (type === "SMS") {
-      return <MessageSquareText size={18} />;
+      return <MessageSquareText size={19} />;
     }
 
     if (type === "CALL") {
-      return <PhoneCall size={18} />;
+      return <PhoneCall size={19} />;
     }
 
-    return <Mail size={18} />;
+    return <Mail size={19} />;
   };
 
   return (
@@ -108,16 +107,18 @@ export default function Communication() {
 
         {/* Page Header */}
         <header className="top-header">
-          <h1 className="page-title">
-            My Communications
-          </h1>
+          <div>
+            <h1 className="page-title">
+              My Communications
+            </h1>
 
-          <p className="welcome-text">
-            Welcome{" "}
-            <span className="user-name-underline">
-              Unknown
-            </span>
-          </p>
+            <p className="welcome-text">
+              Welcome{" "}
+              <span className="user-name-underline">
+                Unknown
+              </span>
+            </p>
+          </div>
         </header>
 
         {/* Filter Bar */}
@@ -147,11 +148,8 @@ export default function Communication() {
             <option value="March">March</option>
           </select>
 
-          <button
-            type="submit"
-            className="btn-search"
-          >
-            <Search size={16} />
+          <button type="submit" className="btn-search">
+            <Search size={17} />
             <span>Search</span>
           </button>
         </form>
@@ -179,13 +177,14 @@ export default function Communication() {
                   <div className="cards-list">
 
                     {items.map((comm) => (
-                      <div
+                      <article
                         key={comm.id}
                         className="comm-card"
                       >
 
                         {/* Date and Time */}
                         <div className="comm-datetime-col">
+
                           <span className="dt-label">
                             {comm.type === "CALL"
                               ? "Call Time"
@@ -202,6 +201,20 @@ export default function Communication() {
                                 Period: {comm.callDuration}
                               </span>
                             )}
+
+                        </div>
+
+                        {/* View Button */}
+                        <div className="comm-view-col">
+                          <button
+                            type="button"
+                            className="comm-view-btn"
+                            onClick={() => setSelectedComm(comm)}
+                            aria-label={`View ${comm.subject}`}
+                          >
+                            <Eye size={17} />
+                            <span>View</span>
+                          </button>
                         </div>
 
                         {/* Communication Details */}
@@ -215,16 +228,13 @@ export default function Communication() {
                             {comm.label}
                           </div>
 
-                          <button
-                            type="button"
-                            className="comm-subject-link"
-                            onClick={() => setSelectedComm(comm)}
-                          >
+                          <p className="comm-subject-link">
                             {comm.subject}
-                          </button>
+                          </p>
 
                         </div>
-                      </div>
+
+                      </article>
                     ))}
 
                   </div>
@@ -240,7 +250,7 @@ export default function Communication() {
       <CommunicationModal
         item={selectedComm}
         onClose={() => setSelectedComm(null)}
-        onSendReply={handleSendReply}
+        navigate={navigate}
       />
 
     </div>
