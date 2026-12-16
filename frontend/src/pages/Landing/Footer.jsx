@@ -2,11 +2,11 @@ import styles from "./Footer.module.css";
 import vecLogo from "../../assets/logo.png";
 
 import {
-  Instagram,
-  Linkedin,
-  Facebook
-} from "lucide-react";
-import {FaXTwitter} from "react-icons/fa6";
+  FaInstagram,
+  FaLinkedin,
+  FaFacebookF,
+  FaXTwitter
+} from "react-icons/fa6";
 function Footer() {
 
   return (
@@ -66,12 +66,12 @@ function Footer() {
 
           <div className={styles.icons}>
 
-            <a href="https://www.instagram.com/vec_chennai/" target="_blank" rel="noopener noreferrer"><Instagram size={20} color="White"/></a>
-            <a href="https://www.linkedin.com/school/velammal-engineering-college/" target="_blank" rel="noopener noreferrer"><Linkedin size={20} color="White"/></a>
-            <a href="https://x.com/VelammalEnggC" target="_blank" rel="noopener noreferrer"><FaXTwitter size={20} color="White"/></a>
-            <a href="https://www.facebook.com/velammalengineeringcollege" target="_blank" rel="noopener noreferrer"><Facebook size={20} color="White"/></a>
+        <a href="https://www.instagram.com/vec_chennai/" target="_blank" rel="noopener noreferrer"><FaInstagram size={20} color="white"/></a>
 
-          </div>
+        <a href="https://www.linkedin.com/school/velammal-engineering-college/" target="_blank" rel="noopener noreferrer"><FaLinkedin size={20} color="white"/></a>
+        <a href="https://x.com/VelammalEnggC" target="_blank" rel="noopener noreferrer"><FaXTwitter size={20} color="white"/></a>
+        <a href="https://www.facebook.com/velammalengineeringcollege" target="_blank" rel="noopener noreferrer"><FaFacebookF size={20} color="white"/></a>
+        </div>
 
         </div>
 
