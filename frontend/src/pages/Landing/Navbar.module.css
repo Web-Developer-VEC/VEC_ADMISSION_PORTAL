@@ -1,0 +1,174 @@
+* {
+    box-sizing: border-box;
+}
+
+/* NAVBAR */
+
+.navbar {
+    display: flex;
+    align-items: center;
+
+    padding: 6px 22px;   /* reduced */
+    background: white;
+    border-bottom: 3px solid #e5a100;
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+/* LEFT */
+
+.leftSection {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* reduced */
+}
+
+/* LOGO */
+
+.logo {
+    width: 45px; /* reduced from 55 */
+}
+
+.logoBox{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* COLLEGE TEXT */
+
+.collegeText{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.collegeText h1 {
+    font-size: 18px; /* reduced */
+    color: #7a3b00;
+    margin: 0;
+    letter-spacing: 2px;
+}
+
+.collegeText p {
+    font-size: 11px; /* reduced */
+    margin: 0;
+}
+
+/* CENTER TITLE */
+
+.centerTitle {
+    text-align: center;
+    padding-left:20px;
+    font-size: 22px; /* reduced from 26 */
+    font-weight: 700;
+    color: #7a3b00;
+    letter-spacing: 2px;
+}
+
+/* RIGHT ACCREDITATION */
+
+.extraImages {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+}
+
+.extraImages img {
+    width: 60px; /* reduced */
+    height: auto;
+}
+
+.centerTitle {
+    flex-grow: 1;
+}
+
+/* -------------------- */
+/* TABLET */
+/* -------------------- */
+
+@media (max-width:1024px) {
+
+    .logo {
+        width: 42px;
+    }
+
+    .extraImages img {
+        width: 43px;
+    }
+
+    .centerTitle {
+        font-size: 20px;
+    }
+
+}
+
+/* -------------------- */
+/* TABLET SMALL */
+/* -------------------- */
+
+@media (max-width:800px) {
+
+    .navbar {
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        padding: 6px;
+    }
+
+    .leftSection {
+        justify-content: space-evenly;
+        flex-wrap: wrap;
+        flex-grow: 1;
+        width: 100%;
+    }
+}
+
+/* -------------------- */
+/* MOBILE */
+/* -------------------- */
+
+@media (max-width:480px) {
+
+    .navbar {
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        padding: 6px;
+    }
+
+    .leftSection {
+        justify-content: space-evenly;
+        flex-wrap: wrap;
+        width: 100%;
+        flex-grow: 1;
+    }
+
+    .extraImages {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .logo {
+        width: 30px;
+    }
+
+    .collegeText h1 {
+        font-size: 12px;
+    }
+
+    .collegeText p {
+        font-size: 8px;
+    }
+
+    .extraImages img {
+        width: 38px;
+    }
+
+    .centerTitle {
+        font-size: 15px;
+    }
+}
