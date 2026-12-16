@@ -1,8 +1,11 @@
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 const { SNSClient, PublishCommand } = require('@aws-sdk/client-sns');
+const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+
+const region = process.env.AWS_REGION || 'ap-south-1';
 
 const awsConfig = {
-  region: process.env.AWS_REGION || 'ap-south-1',
+  region,
   credentials: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
@@ -11,8 +14,8 @@ const awsConfig = {
 
 const sesClient = new SESClient(awsConfig);
 const snsClient = new SNSClient(awsConfig);
+const s3Client = new S3Client(awsConfig);
 
-// Send OTP via AWS SES (Email)
 const sendEmailOtp = async (toEmail, otp) => {
   const params = {
     Source: process.env.EMAIL_FROM,
@@ -41,7 +44,6 @@ const sendEmailOtp = async (toEmail, otp) => {
   return await sesClient.send(command);
 };
 
-// Send OTP via AWS SNS (SMS)
 const sendSmsOtp = async (phone, otp) => {
   const formattedPhone = phone.startsWith('+') ? phone : `+91${phone}`;
 
@@ -60,9 +62,28 @@ const sendSmsOtp = async (phone, otp) => {
   return await snsClient.send(command);
 };
 
+const uploadFileToS3 = async (file, folder = 'applications') => {
+  const bucketName = process.env.AWS_BUCKET_NAME;
+  const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const key = `${folder}/${file.fieldname}-${Date.now()}-${safeName}`;
+
+  const command = new PutObjectCommand({
+    Bucket: bucketName,
+    Key: key,
+    Body: file.buffer,
+    ContentType: file.mimetype
+  });
+
+  await s3Client.send(command);
+
+  return `https://${bucketName}.s3.${region}.amazonaws.com/${key}`;
+};
+
 module.exports = {
   sesClient,
   snsClient,
+  s3Client,
   sendEmailOtp,
-  sendSmsOtp
+  sendSmsOtp,
+  uploadFileToS3
 };
