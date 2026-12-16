@@ -5,6 +5,8 @@ import AdminDashboard from "./pages/admin/Admindashboard";
 import StudentDashboard from "./pages/student/studentdashboard";
 import History from "./pages/student/History";
 import QueryCard from "./pages/student/querycard"
+import Communication from "./pages/student/Communication";
+import ApplicationForm from "./pages/student/ApplicationForm";
 
 const AppRoutes = () => {
   return (
@@ -19,6 +21,9 @@ const AppRoutes = () => {
       
       <Route path="/student/querycard" element={<QueryCard/>}/>
 
+      <Route path="/student/communication" element={<Communication />} />
+
+      <Route path="/application" element={<ApplicationForm />} />
     </Routes>
   );
 };

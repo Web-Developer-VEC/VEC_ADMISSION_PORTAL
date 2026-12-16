@@ -1,0 +1,117 @@
+/* Page */
+.page { background: #fff; color: #000; }
+.page * { box-sizing: border-box; }
+.page main h2,
+.page main h3 { color: #000; }
+
+/* Step heading */
+.stepHeading { margin: 20px 0; }
+.stepHeading h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.stepHeading p { margin: 4px 0 0; font-size: 13px; color: #666; }
+
+/* Sections */
+.card { margin: 0 0 28px; }
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #ccc;
+}
+.cardTitle { margin: 0; font-size: 15px; font-weight: 600; }
+.cardText { margin: 2px 0 0; font-size: 12px; color: #666; }
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px 20px;
+}
+.full { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .grid.cols3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.cols4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Fields */
+.field { min-width: 0; }
+.label { display: block; margin: 0 0 4px; font-size: 13px; color: #222; }
+.required { margin-left: 3px; color: #800000; }
+.control {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  color: #000;
+  background-color: #fff;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+}
+.control:focus {
+  outline: none;
+  border-color: #fdcc03;
+  box-shadow: 0 0 0 3px rgba(253, 204, 3, 0.55);
+}
+.hasError .control { border-color: #c00; }
+.error { margin: 4px 0 0; font-size: 12px; color: #c00; }
+
+/* Checkbox and declaration */
+.check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; }
+.check input { flex-shrink: 0; margin: 3px 0 0; accent-color: #800000; }
+.note { margin: 0; font-size: 13px; line-height: 1.6; }
+
+/* File uploads */
+.upload { min-width: 0; }
+.uploadLabel { display: block; margin-bottom: 4px; font-size: 13px; }
+.upload input { display: block; width: 100%; font-size: 13px; }
+.upload input::file-selector-button {
+  margin-right: 8px;
+  padding: 5px 10px;
+  background: #f2f2f2;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.fileName { display: block; margin-top: 4px; font-size: 12px; color: #666; }
+
+/* Buttons */
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid #ccc;
+}
+.button {
+  height: 36px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 13px;
+  color: #800000;
+  background: #fff;
+  border: 1px solid #800000;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.button:disabled { opacity: 0.4; cursor: not-allowed; }
+.button.primary {
+  color: #000;
+  font-weight: 600;
+  background: #fdcc03;
+  border-color: #fdcc03;
+}
+.button.primary:hover {
+  color: #fff;
+  background: #800000;
+  border-color: #800000;
+}
+.button.small { height: 30px; }
