@@ -1,10 +1,22 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import VECLogo from "../assets/VEC_Logo.png";
+import QueryCard from "../pages/student/querycard"; // adjust the path if QueryCard.jsx is elsewhere
 
 const Header = () => {
   const headerRef = useRef(null);
+  const helpButtonRef = useRef(null);
+  const [queryOpen, setQueryOpen] = useState(false);
 
-  // Dynamically calculate header height
+  const closeQuery = () => {
+    setQueryOpen(false);
+    helpButtonRef.current?.focus();
+  };
+
+  const handleSubmit = (data) => {
+    console.log("Query submitted:", data); // connect your API here
+    closeQuery();
+  };
+
   useLayoutEffect(() => {
     const el = headerRef.current;
     if (!el) return;
@@ -39,11 +51,9 @@ const Header = () => {
 
   return (
     <>
-      <nav
-        ref={headerRef}
-        className="fixed top-0 z-[1000] w-full"
-      >
-<div className="flex items-center font-popp bg-white w-full h-[7.5rem] md:h-[8rem]">
+      <nav ref={headerRef} className="fixed top-0 z-[1000] w-full">
+        <div className="flex items-center font-popp bg-white w-full h-[7.5rem] md:h-[8rem]">
+
           {/* VEC Logo and College Name */}
           <a
             href="/"
@@ -77,10 +87,32 @@ const Header = () => {
             </h1>
           </div>
 
+          {/* Help Button */}
+          <button
+            ref={helpButtonRef}
+            type="button"
+            onClick={() => setQueryOpen(true)}
+            className="mr-5 md:mr-8 w-9 h-9 md:w-11 md:h-11 
+            rounded-full border-2 border-[#800000] 
+            text-[#800000] font-bold text-xl md:text-2xl
+            flex items-center justify-center
+            hover:bg-[#800000] hover:text-white
+            transition-all duration-200"
+            title="Submit a query"
+            aria-label="Submit a query"
+            aria-haspopup="dialog"
+          >
+            ?
+          </button>
+
         </div>
 
         {/* Bottom Header Strip */}
-<div className="w-full h-[0.75rem] bg-[#FDCC03]"></div>      </nav>
+        <div className="w-full h-[0.75rem] bg-[#FDCC03]"></div>
+      </nav>
+
+      {/* Query popup: opens on top of whatever page is showing */}
+      <QueryCard open={queryOpen} onClose={closeQuery} onSubmit={handleSubmit} />
     </>
   );
 };
