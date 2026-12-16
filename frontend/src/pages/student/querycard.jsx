@@ -7,17 +7,12 @@ const ADMISSION_CATEGORIES = [
   "Fees Details",
   "Form Correction",
 ];
-
-const GENERAL_CATEGORIES = [
-  "Hostel",
-  "Infrastructure",
-  "Other General Queries",
-];
-const MAX_SIZE = 5 * 1024 * 1024
+const GENERAL_CATEGORIES = ["Hostel", "Infrastructure", "Other General Queries"];
+const MAX_SIZE = 5 * 1024 * 1024;
 const MAX_CHARS = 500;
 
 const css = `
-.sp {
+.sp-scope {
     --maroon: #7a1c27;
     --maroon-dark: #5c121b;
     --yellow: #f4b920;
@@ -26,47 +21,16 @@ const css = `
     --muted: #7d6b6e;
     --line: #d9d0d1;
     --red: #d32f2f;
-    --page: #f7f5f5;
-    min-height: 100vh;
-    background: var(--page);
-    color: var(--ink);
     font-family: Inter, "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
 }
-.sp *, .sp *::before, .sp *::after { box-sizing: border-box; }
+.sp-scope *, .sp-scope *::before, .sp-scope *::after { box-sizing: border-box; }
 
-/* page */
-.sp-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 28px max(24px, 9vw);
-    background: #fff;
-    border-bottom: 1px solid #e6e0e1;
-}
-.sp-logo { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.5px; color: var(--maroon); }
-.sp-help {
-    width: 60px;
-    height: 60px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: #fff;
-    color: var(--maroon);
-    font: inherit;
-    font-size: 26px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-}
-.sp-help:hover { background: var(--yellow); border-color: var(--yellow); }
-.sp-main { padding: 64px max(24px, 9vw); }
-.sp-main h2 { margin: 0 0 14px; font-size: 40px; font-weight: 600; letter-spacing: -1px; color: var(--maroon); }
-.sp-main p { margin: 0; font-size: 18px; color: var(--muted); }
-
-/* popup */
+/* popup (z-index is above the fixed header, which is 1000) */
 .sp-back {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 2000;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -128,7 +92,7 @@ select.sp-input option { color: var(--ink); }
 textarea.sp-input { min-height: 120px; resize: vertical; line-height: 1.55; }
 .sp-input:hover { border-color: #b9a9ab; }
 .sp-input:focus { outline: none; border-color: var(--maroon); }
-.sp :is(.sp-help, .sp-file, .sp-link, .sp-btn):focus-visible {
+.sp-scope :is(.sp-file, .sp-link, .sp-btn):focus-visible {
     outline: 2px solid var(--maroon);
     outline-offset: 2px;
 }
@@ -145,10 +109,7 @@ textarea.sp-input { min-height: 120px; resize: vertical; line-height: 1.55; }
     cursor: pointer;
     overflow-wrap: anywhere;
 }
-.sp-file:hover {
-    border-color: var(--maroon);
-    background: #fff;
-}
+.sp-file:hover { border-color: var(--maroon); background: #fff; }
 .sp-file small { display: block; margin-top: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
 .sp-link {
     align-self: flex-start;
@@ -168,48 +129,14 @@ textarea.sp-input { min-height: 120px; resize: vertical; line-height: 1.55; }
 .sp-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .sp-btn { padding: 12px 24px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .sp-btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--maroon); }
-.sp-btn.ghost:hover {
-    background: #fff;
-    border-color: var(--maroon);
-    color: var(--maroon);
-}
+.sp-btn.ghost:hover { background: #fff; border-color: var(--maroon); color: var(--maroon); }
 .sp-btn.solid {
     background: var(--yellow);
     border: 1px solid var(--yellow);
     color: #000;
     transition: background 0.2s ease, color 0.2s ease;
 }
-
-.sp-btn.solid:hover {
-    background: var(--maroon);
-    border-color: var(--maroon);
-    color: #fff;
-}
-.sp-popup-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-left: auto;
-}
-
-.sp-my-queries {
-    padding: 10px 18px;
-    border: 1px solid var(--yellow);
-    border-radius: 8px;
-    background: var(--yellow);
-    color: #000;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s ease;
-}
-
-.sp-my-queries:hover {
-    background: var(--maroon);
-    border-color: var(--maroon);
-    color: #fff;
-}
+.sp-btn.solid:hover { background: var(--maroon); border-color: var(--maroon); color: #fff; }
 
 @media (max-width: 520px) {
     .sp-head, .sp-form { padding-left: 20px; padding-right: 20px; }
@@ -218,15 +145,23 @@ textarea.sp-input { min-height: 120px; resize: vertical; line-height: 1.55; }
 }
 `;
 
+export default function QueryCard({ open, onClose, onSubmit }) {
+  return (
+    <div className="sp-scope">
+      <style>{css}</style>
+      {open && <QueryPopup onClose={onClose} onSubmit={onSubmit} />}
+    </div>
+  );
+}
+
 function QueryPopup({ onClose, onSubmit }) {
   const [file, setFile] = useState(null);
   const [description, setDescription] = useState("");
   const [note, setNote] = useState({ text: "", error: false });
-  const fileInput = useRef(null);
-  const nameInput = useRef(null);
   const [queryType, setQueryType] = useState("");
   const [category, setCategory] = useState("");
-  
+  const fileInput = useRef(null);
+  const nameInput = useRef(null);
 
   useEffect(() => {
     nameInput.current?.focus();
@@ -273,7 +208,12 @@ function QueryPopup({ onClose, onSubmit }) {
     });
   };
 
-  
+  const categories =
+    queryType === "Admission Query"
+      ? ADMISSION_CATEGORIES
+      : queryType === "General Query"
+        ? GENERAL_CATEGORIES
+        : [];
 
   return (
     <div
@@ -316,13 +256,12 @@ function QueryPopup({ onClose, onSubmit }) {
               required
             />
           </label>
- 
+
           <div className="sp-row">
             <label className="sp-field">
               <span>
                 Query type <span className="sp-req">*</span>
               </span>
-
               <select
                 name="type"
                 required
@@ -336,7 +275,6 @@ function QueryPopup({ onClose, onSubmit }) {
                 <option value="" disabled>
                   Select a type
                 </option>
-
                 {TYPES.map((item) => (
                   <option key={item} value={item}>
                     {item}
@@ -349,7 +287,6 @@ function QueryPopup({ onClose, onSubmit }) {
               <span>
                 Query category <span className="sp-req">*</span>
               </span>
-
               <select
                 name="category"
                 required
@@ -361,13 +298,7 @@ function QueryPopup({ onClose, onSubmit }) {
                 <option value="" disabled>
                   {queryType ? "Select a category" : "Select query type first"}
                 </option>
-
-                {(queryType === "Admission Query"
-                  ? ADMISSION_CATEGORIES
-                  : queryType === "General Query"
-                    ? GENERAL_CATEGORIES
-                    : []
-                ).map((item) => (
+                {categories.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
@@ -446,45 +377,6 @@ function QueryPopup({ onClose, onSubmit }) {
           </div>
         </form>
       </section>
-    </div>
-  );
-}
-
-export default function StudentPortal({ onSubmit }) {
-  const [open, setOpen] = useState(false);
-  const helpButton = useRef(null);
-
-  const close = () => {
-    setOpen(false);
-    helpButton.current?.focus();
-  };
-
-  return (
-    <div className="sp">
-      <style>{css}</style>
-
-      <header className="sp-top">
-        <h1 className="sp-logo">campus / candid</h1>
-        <button
-          ref={helpButton}
-          type="button"
-          className="sp-help"
-          onClick={() => setOpen(true)}
-          aria-label="Submit a query"
-          aria-haspopup="dialog"
-        >
-          ?
-        </button>
-      </header>
-
-      <main className="sp-main">
-        <h2>Student portal</h2>
-        <p>
-          Need a hand? Use the question mark in the header to send us a query.
-        </p>
-      </main>
-
-      {open && <QueryPopup onClose={close} onSubmit={onSubmit} />}
     </div>
   );
 }
