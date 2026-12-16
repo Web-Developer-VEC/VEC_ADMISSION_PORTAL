@@ -3,7 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import LandingPage from "./pages/Landing/LandingPage";
 import AdminDashboard from "./pages/admin/Admindashboard";
 import StudentDashboard from "./pages/student/studentdashboard";
-import Communication from "./pages/student/Communication";
+import History from "./pages/student/History";
 import QueryCard from "./pages/student/querycard"
 
 const AppRoutes = () => {
@@ -15,7 +15,7 @@ const AppRoutes = () => {
 
       <Route path="/student" element={<StudentDashboard />} />
 
-      <Route path="/student/communication" element={<Communication />} />
+      <Route path="/student/history" element={<History />} />
       
       <Route path="/student/querycard" element={<QueryCard/>}/>
 
