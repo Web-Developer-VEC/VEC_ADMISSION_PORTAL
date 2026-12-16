@@ -1,16 +1,43 @@
 const { mongoose } = require('../../config/db');
+const { uploadFileToS3 } = require('../../config/aws');
 
-// Helper to generate a unique application number (e.g., VEC202648291)
+const DOC_FIELDS = [
+  'aadhaarCard',
+  'tenthMarksheet',
+  'twelfthMarksheet',
+  'diplomaMarksheet',
+  'graduationMarksheet',
+  'entranceScorecard',
+  'passport',
+  'experienceCertificates'
+];
+
+const parseField = (value, fallback = {}) => {
+  if (!value) return fallback;
+  if (typeof value === 'object') return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+};
+
 const generateApplicationNo = () => {
   const year = new Date().getFullYear();
   const randomDigits = Math.floor(10000 + Math.random() * 90000);
   return `VEC${year}${randomDigits}`;
 };
 
-// POST /api/application/save — Save or update admission application
+// POST /api/application/save
 const saveApplication = async (req, res) => {
   try {
-    const { personalDetails, academics, preferences, docs, isDraft = false } = req.body;
+    const rootPayload = req.body.data ? parseField(req.body.data, {}) : req.body;
+
+    const personalDetails = parseField(rootPayload.personalDetails, null);
+    const academics = parseField(rootPayload.academics, {});
+    const preferences = parseField(rootPayload.preferences, {});
+    const docs = parseField(rootPayload.docs, {});
+    const isDraft = rootPayload.isDraft === true || rootPayload.isDraft === 'true';
 
     if (!personalDetails || !personalDetails.basicInfo) {
       return res.status(400).json({ error: 'personalDetails.basicInfo is required' });
@@ -24,8 +51,10 @@ const saveApplication = async (req, res) => {
       });
     }
 
-    // Require declaration acceptance for final submission
-    if (!isDraft && !docs?.declaration?.accepted) {
+    const isDeclarationAccepted =
+      docs?.declaration?.accepted === true || docs?.declaration?.accepted === 'true';
+
+    if (!isDraft && !isDeclarationAccepted) {
       return res.status(400).json({
         error: 'Please accept the declaration before submitting the application'
       });
@@ -35,10 +64,31 @@ const saveApplication = async (req, res) => {
     const applicationsCollection = mongoose.connection.collection('Applications');
     const usersCollection = mongoose.connection.collection('Users');
 
-    // Link registered user record if available
     const registeredUser = await usersCollection.findOne({ email: cleanEmail });
+    const existingApplication = await applicationsCollection.findOne({
+      'personalDetails.basicInfo.email': cleanEmail
+    });
 
-    // Mirror correspondence address to permanent address when sameAddress is true
+    const previousFiles = existingApplication?.docs?.files || {};
+    const incomingFiles = docs.files || {};
+    const finalFiles = {};
+
+    const s3Folder = `applications/${cleanEmail.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+
+    for (const fieldName of DOC_FIELDS) {
+      const uploadedFile = req.files?.[fieldName]?.[0];
+
+      if (uploadedFile) {
+        finalFiles[fieldName] = await uploadFileToS3(uploadedFile, s3Folder);
+      } else if (typeof incomingFiles[fieldName] === 'string' && incomingFiles[fieldName].trim() !== '') {
+        finalFiles[fieldName] = incomingFiles[fieldName].trim();
+      } else if (previousFiles[fieldName]) {
+        finalFiles[fieldName] = previousFiles[fieldName];
+      } else {
+        finalFiles[fieldName] = null;
+      }
+    }
+
     const addressData = personalDetails.address || {};
     const normalizedAddress = {
       ...addressData,
@@ -59,9 +109,16 @@ const saveApplication = async (req, res) => {
       address: normalizedAddress
     };
 
-    const existingApplication = await applicationsCollection.findOne({
-      'personalDetails.basicInfo.email': cleanEmail
-    });
+    const normalizedDocs = {
+      files: finalFiles,
+      declaration: {
+        applicantName: docs?.declaration?.applicantName || '',
+        parentName: docs?.declaration?.parentName || '',
+        date: docs?.declaration?.date || new Date().toISOString().split('T')[0],
+        place: docs?.declaration?.place || '',
+        accepted: isDeclarationAccepted
+      }
+    };
 
     const applicationNo = existingApplication?.applicationNo || generateApplicationNo();
     const status = isDraft ? 'Draft' : 'Submitted';
@@ -72,9 +129,9 @@ const saveApplication = async (req, res) => {
       userId: registeredUser ? registeredUser._id : null,
       status,
       personalDetails: normalizedPersonalDetails,
-      academics: academics || {},
-      preferences: preferences || {},
-      docs: docs || {},
+      academics,
+      preferences,
+      docs: normalizedDocs,
       updatedAt: now
     };
 
