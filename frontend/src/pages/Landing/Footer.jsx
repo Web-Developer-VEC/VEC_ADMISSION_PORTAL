@@ -2,11 +2,11 @@ import styles from "./Footer.module.css";
 import vecLogo from "../../assets/logo.png";
 
 import {
-  Instagram,
-  Linkedin,
-  Facebook
-} from "lucide-react";
-import {FaXTwitter} from "react-icons/fa6";
+  FaInstagram,
+  FaXTwitter,
+  FaFacebook,
+  FaLinkedin,
+} from "react-icons/fa6";
 function Footer() {
 
   return (
@@ -22,7 +22,7 @@ function Footer() {
 
         <div className={styles.brand}>
 
-          <img src={vecLogo} alt="Velammal Engineering College"/>
+          <img src={vecLogo} alt="Velammal Engineering College" />
 
           <h3>VELAMMAL</h3>
           <h3>ENGINEERING COLLEGE</h3>
@@ -40,9 +40,9 @@ function Footer() {
           <h2>Contact Address</h2>
 
           <p>
-            Velammal Engineering College (Autonomous)<br/>
-            (Unit of Velammal Educational Trust),<br/>
-            Ambattur Red-hills Road, Surapet,<br/>
+            Velammal Engineering College (Autonomous)<br />
+            (Unit of Velammal Educational Trust),<br />
+            Ambattur Red-hills Road, Surapet,<br />
             Chennai – 600 066. Tamil Nadu, India.
           </p>
 
@@ -65,12 +65,37 @@ function Footer() {
           <h4>Follow Us</h4>
 
           <div className={styles.icons}>
+            <a
+              href="https://www.instagram.com/vec_chennai/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaInstagram size={20} color="white" />
+            </a>
 
-            <a href="https://www.instagram.com/vec_chennai/" target="_blank" rel="noopener noreferrer"><Instagram size={20} color="White"/></a>
-            <a href="https://www.linkedin.com/school/velammal-engineering-college/" target="_blank" rel="noopener noreferrer"><Linkedin size={20} color="White"/></a>
-            <a href="https://x.com/VelammalEnggC" target="_blank" rel="noopener noreferrer"><FaXTwitter size={20} color="White"/></a>
-            <a href="https://www.facebook.com/velammalengineeringcollege" target="_blank" rel="noopener noreferrer"><Facebook size={20} color="White"/></a>
+            <a
+              href="https://www.linkedin.com/school/velammal-engineering-college/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaLinkedin size={20} color="white" />
+            </a>
 
+            <a
+              href="https://x.com/VelammalEnggC"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaXTwitter size={20} color="white" />
+            </a>
+
+            <a
+              href="https://www.facebook.com/velammalengineeringcollege"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaFacebook size={20} color="white" />
+            </a>
           </div>
 
         </div>
@@ -80,10 +105,10 @@ function Footer() {
       {/* Bottom */}
 
       <div className={styles.bottom}>
-       <a className={styles.weblink} href="https://velammal.edu.in/webteam" target="_blank" rel="noopener noreferrer">
-       <span> © WebOps VEC</span></a>, Velammal Engineering College, Chennai
+        <a className={styles.weblink} href="https://velammal.edu.in/webteam" target="_blank" rel="noopener noreferrer">
+          <span> © WebOps VEC</span></a>, Velammal Engineering College, Chennai
       </div>
-    
+
     </footer>
   );
 }
