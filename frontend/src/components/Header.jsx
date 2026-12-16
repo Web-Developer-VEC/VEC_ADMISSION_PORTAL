@@ -9,12 +9,14 @@ const Header = () => {
     const el = headerRef.current;
     if (!el) return;
 
-    const setHeightVar = () => {
-      document.documentElement.style.setProperty(
-        "--header-height",
-        `${el.offsetHeight}px`
-      );
-    };
+  const setHeightVar = () => {
+  const height = el.getBoundingClientRect().height;
+
+  document.documentElement.style.setProperty(
+    "--header-height",
+    `${height}px`
+  );
+};
 
     setHeightVar();
 
@@ -43,7 +45,7 @@ const Header = () => {
         ref={headerRef}
         className="fixed top-0 z-[1000] w-full"
       >
-<div className="flex items-center font-popp bg-white w-full h-[7.5rem] md:h-[8rem]">
+        <div className="flex items-center font-popp bg-white w-full h-[7.5rem] md:h-[8rem]">
           {/* VEC Logo and College Name */}
           <a
             href="/"
@@ -73,14 +75,14 @@ const Header = () => {
           {/* Admission Portal Title */}
           <div className="flex-grow text-center">
             <h1 className="text-[1.7vmax] font-semibold text-amber-800 w-[80%] mx-auto">
-              Digital Admission Portal
+              Admission Portal
             </h1>
           </div>
 
         </div>
 
         {/* Bottom Header Strip */}
-<div className="w-full h-[0.75rem] bg-[#FDCC03]"></div>      </nav>
+        <div className="w-full h-[0.75rem] bg-[#FDCC03]"></div>      </nav>
     </>
   );
 };

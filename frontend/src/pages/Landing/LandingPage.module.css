@@ -1,0 +1,1151 @@
+
+/* =========================================
+   GLOBAL LANDING PAGE
+========================================= */
+
+.landingPage {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: #fff;
+  color: #1f2937;
+  font-family: "Poppins", sans-serif;
+  box-sizing: border-box;
+}
+
+.landingPage *,
+.landingPage *::before,
+.landingPage *::after {
+  box-sizing: border-box;
+}
+
+.contentContainer {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+
+/* =========================================
+   SECTION 1 - HERO
+========================================= */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 700px;
+  overflow: hidden;
+  background: #075d5d;
+}
+
+.heroImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 100, 98, 0.94) 0%,
+    rgba(0, 100, 98, 0.72) 45%,
+    rgba(0, 0, 0, 0.25) 100%
+  );
+}
+
+.tneaCode {
+  position: absolute;
+  top: 22px;
+  left: 30px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  width: 118px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #000;
+  text-align: center;
+}
+
+.tneaCode span {
+  padding: 4px;
+  background: #ffcc00;
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tneaCode strong {
+  padding: 3px;
+  color: #fff;
+  font-size: 43px;
+  line-height: 1.1;
+  letter-spacing: 2px;
+}
+
+.heroContainer {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 55px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 150px 40px 50px;
+}
+
+.heroLeft {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.heroMessage {
+  width: 100%;
+  max-width: 440px;
+  padding: 28px 30px;
+  border: 1.5px solid #e3c800;
+  border-radius: 12px;
+  background: rgba(0, 80, 80, 0.12);
+}
+
+.heroMessage h1 {
+  margin: 0;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.heroMessage h1 span {
+  display: block;
+  color: #ffdc00;
+}
+
+.heroMessage h1 .whiteText {
+  color: #fff;
+}
+
+
+/* =========================================
+   REGISTRATION CARD
+========================================= */
+
+.formWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.registrationCard {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 8px 35px rgba(0, 0, 0, 0.2);
+}
+
+.registrationCard h2 {
+  margin: 0 0 18px;
+  color: #713d0b;
+  font-size: 21px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.formTabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px;
+  border-radius: 30px;
+  background: #f5f5f5;
+}
+
+.activeTab,
+.loginTab {
+  width: 50%;
+  padding: 11px;
+  border: none;
+  border-radius: 25px;
+  background: transparent;
+  color: #333;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.activeTab {
+  background: #ffcc00;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.formSubtitle {
+  margin: 18px 0;
+  color: #666;
+  font-size: 13px;
+  text-align: center;
+}
+
+.registrationForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.registrationForm input,
+.registrationForm select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 11px;
+  border: 1px solid #e2e2e2;
+  border-radius: 5px;
+  outline: none;
+  background: #fff;
+  color: #333;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.registrationForm input:focus,
+.registrationForm select:focus {
+  border-color: #d6a900;
+}
+
+.registrationForm input::placeholder {
+  color: #888;
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.verificationBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #fafafa;
+}
+
+.verificationBox span {
+  color: #159447;
+  font-size: 22px;
+}
+
+.verificationBox p {
+  color: #555;
+  font-size: 12px;
+}
+
+.formDisclaimer {
+  color: #777;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.submitButton {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 5px;
+  background: #713d0b;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.submitButton:hover {
+  background: #8f500e;
+}
+
+
+/* =========================================
+   COMMON BUTTONS
+========================================= */
+
+.primaryButton,
+.secondaryButton,
+.ctaButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 24px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.primaryButton {
+  background: #800000;
+  color: #fff;
+}
+
+.primaryButton:hover {
+  background: #FDCC03;
+  color: #800000;
+}
+
+.secondaryButton {
+  border: 1px solid #fff;
+  color: #fff;
+}
+
+.secondaryButton:hover {
+  background: #fff;
+  color: #800000;
+}
+
+
+/* =========================================
+   SECTION 2 - ADMISSION PROCESS
+========================================= */
+
+.admissionProcessSection {
+  width: 100%;
+  min-height: 335px;
+  padding: 58px 30px 45px;
+  background: #edf2f3;
+}
+
+.processHeading {
+  margin-bottom: 38px;
+  text-align: center;
+}
+
+.processHeading h2 {
+  margin: 0;
+  color: #713d0b;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.processHeading p {
+  margin-top: 8px;
+  color: #777;
+  font-size: 12px;
+}
+
+.processCardsContainer {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.processCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 130px;
+  padding: 22px 12px 17px;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 7px 18px rgba(0, 0, 0, 0.07);
+  text-align: center;
+}
+
+.processNumber {
+  position: absolute;
+  top: -9px;
+  left: 13px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 29px;
+  height: 20px;
+  border-radius: 20px;
+  background: #f47708;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.processIcon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 14px;
+  color: #ed780b;
+}
+
+.processCard h3 {
+  margin: 0;
+  color: #292929;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+
+/* =========================================
+   SECTION 3 - INSTRUCTIONS
+========================================= */
+
+.instructionsSection {
+  width: 100%;
+  min-height: 560px;
+  padding: 55px 30px 65px;
+  background: #fff9d9;
+}
+
+.instructionsHeading {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.instructionsHeading h2 {
+  margin: 0;
+  color: #713d0b;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.instructionsHeading p {
+  margin-top: 8px;
+  color: #777;
+  font-size: 12px;
+}
+
+.instructionsContainer {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 38px;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* LEFT ILLUSTRATION - INCREASED SIZE */
+
+.instructionImageContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 440px;
+}
+
+.instructionImage {
+  display: block;
+  width: 100%;
+  max-width: 470px;
+  height: 420px;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: multiply;
+}
+
+/* RIGHT WHITE INSTRUCTIONS CARD */
+
+.instructionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  width: 100%;
+  max-width: 440px;
+  padding: 27px 25px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.04);
+}
+
+.instructionItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.instructionCheck {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #e6b82e;
+}
+
+.instructionItem p {
+  margin: 0;
+  color: #4b4b4b;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* THREE NUMBERED CHECKPOINTS */
+
+.instructionCheckpoints {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 4px;
+}
+
+.checkpointItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 39px;
+  padding: 8px 10px;
+  background: #fff8dc;
+}
+
+.checkpointItem span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #eab308;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.checkpointItem p {
+  margin: 0;
+  color: #333;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* =========================================
+   SECTION 4 - ABOUT US
+========================================= */
+
+.aboutSection {
+  width: 100%;
+  min-height: 300px;
+  padding: 55px 30px 65px;
+  background: #edf2f3;
+}
+
+.aboutHeading {
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.aboutHeading h2 {
+  margin: 0;
+  color: #713d0b;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+/* FOUR STATISTICS CARDS */
+
+.statsContainer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.statCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 175px;
+  padding: 22px 15px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+
+.statCard:hover {
+  transform: translateY(-5px);
+}
+
+.statIcon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+  color: #e9a900;
+}
+
+.statCard h3 {
+  margin: 0;
+  color: #713d0b;
+  font-size: 29px;
+  font-weight: 800;
+}
+
+.statCard p {
+  margin-top: 9px;
+  color: #555;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+  .statsContainer {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .aboutSection {
+    padding: 45px 20px;
+  }
+
+  .statsContainer {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+  }
+
+  .statCard {
+    min-height: 150px;
+  }
+
+  .statCard h3 {
+    font-size: 23px;
+  }
+
+  .statCard p {
+    font-size: 11px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .statsContainer {
+    grid-template-columns: 1fr;
+  }
+}
+/* =========================================
+   CALL TO ACTION
+========================================= */
+
+.ctaSection {
+  width: 100%;
+  padding: 56px 24px;
+  background: #800000;
+  text-align: center;
+}
+
+.ctaContainer {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.ctaContainer h2 {
+  color: #fff;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.ctaContainer p {
+  max-width: 650px;
+  margin: 16px auto 0;
+  color: #e5e7eb;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.ctaButton {
+  margin-top: 28px;
+  background: #FDCC03;
+  color: #800000;
+  font-weight: 700;
+}
+
+.ctaButton:hover {
+  background: #fff;
+}
+
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+
+  .contentContainer {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  .hero {
+    min-height: 700px;
+  }
+
+  .heroContainer {
+    gap: 25px;
+    padding: 130px 25px 40px;
+  }
+
+  .heroMessage {
+    padding: 24px;
+  }
+
+  .heroMessage h1 {
+    font-size: 25px;
+  }
+
+  .registrationCard {
+    padding: 20px;
+  }
+
+  .processCardsContainer {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .admissionProcessSection {
+    padding: 55px 25px;
+  }
+
+  .instructionsContainer {
+    gap: 22px;
+  }
+
+  .instructionImageContainer {
+    min-height: 380px;
+  }
+
+  .instructionImage {
+    max-width: 390px;
+    height: 370px;
+  }
+
+  .instructionCard {
+    padding: 22px 18px;
+  }
+
+  .aboutGrid {
+    gap: 32px;
+  }
+
+  .highlightsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+
+  .contentContainer {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .hero {
+    min-height: auto;
+  }
+
+  .heroContainer {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 110px 20px 40px;
+  }
+
+  .heroLeft {
+    justify-content: center;
+  }
+
+  .heroMessage {
+    max-width: 100%;
+    padding: 22px;
+  }
+
+  .heroMessage h1 {
+    font-size: 27px;
+  }
+
+  .formWrapper {
+    width: 100%;
+  }
+
+  .registrationCard {
+    max-width: 420px;
+    padding: 22px;
+  }
+
+  .tneaCode {
+    top: 15px;
+    left: 15px;
+    width: 100px;
+  }
+
+  .tneaCode strong {
+    font-size: 35px;
+  }
+
+  .formRow {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* ADMISSION PROCESS */
+
+  .admissionProcessSection {
+    padding: 45px 20px;
+  }
+
+  .processHeading h2,
+  .instructionsHeading h2 {
+    font-size: 23px;
+  }
+
+  .processCardsContainer {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px 15px;
+  }
+
+  .processCard {
+    min-height: 125px;
+  }
+
+  /* INSTRUCTIONS */
+
+  .instructionsSection {
+    padding: 45px 20px;
+  }
+
+  .instructionsContainer {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .instructionImageContainer {
+    min-height: 300px;
+  }
+
+  .instructionImage {
+    width: 100%;
+    max-width: 390px;
+    height: 300px;
+  }
+
+  .instructionCard {
+    max-width: 100%;
+    padding: 22px 18px;
+  }
+
+  .instructionItem p {
+    font-size: 12px;
+  }
+
+  /* OTHER SECTIONS */
+
+  .aboutSection,
+  .highlightsSection {
+    padding: 48px 0;
+  }
+
+  .aboutGrid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .sectionTitle {
+    font-size: 25px;
+  }
+
+  .aboutContent h3 {
+    font-size: 21px;
+  }
+
+  .highlightsGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .ctaSection {
+    padding: 44px 20px;
+  }
+
+  .ctaContainer h2 {
+    font-size: 25px;
+  }
+}
+
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+  .heroMessage h1 {
+    font-size: 24px;
+  }
+
+  .formRow {
+    grid-template-columns: 1fr;
+  }
+
+  .processCardsContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .processCard {
+    min-height: 115px;
+  }
+}
+/* =========================================
+   SECTION 6 - FOOTER
+========================================= */
+
+.footerSection {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #080808;
+  color: #fff;
+  padding: 65px 40px 0;
+}
+
+/* YELLOW DECORATIVE SHAPES */
+
+.footerShapeLeft {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 150px;
+  height: 100%;
+  background: #FDCC03;
+  clip-path: polygon(0 0, 100% 0, 0 75%);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.footerShapeRight {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 170px;
+  height: 100%;
+  background: #FDCC03;
+  clip-path: polygon(100% 20%, 100% 100%, 0 100%);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+/* MAIN FOOTER CONTAINER */
+
+.footerContainer {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.1fr 1.5fr 0.8fr;
+  gap: 55px;
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 15px 20px 55px;
+}
+
+/* COLLEGE DETAILS */
+
+.footerCollege {
+  text-align: left;
+}
+
+.footerLogo {
+  display: block;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  margin-bottom: 15px;
+  background: #fff;
+  border-radius: 5px;
+  padding: 5px;
+}
+
+.footerCollege h3 {
+  color: #FDCC03;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.footerCollege p {
+  margin-top: 7px;
+  color: #ccc;
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* CONTACT DETAILS */
+
+.footerContact h3,
+.footerSocial h3 {
+  margin-bottom: 23px;
+  color: #FDCC03;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.footerContactItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 17px;
+  color: #FDCC03;
+}
+
+.footerContactItem svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.footerContactItem p,
+.footerContactItem a {
+  color: #e5e5e5;
+  font-size: 13px;
+  line-height: 1.7;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.footerContactItem a:hover {
+  color: #FDCC03;
+}
+
+/* SOCIAL MEDIA */
+
+.socialIcons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.socialIcons a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #FDCC03;
+  border-radius: 50%;
+  color: #FDCC03;
+  transition: all 0.3s ease;
+}
+
+.socialIcons a:hover {
+  background: #FDCC03;
+  color: #080808;
+  transform: translateY(-4px);
+}
+
+/* COPYRIGHT */
+
+.footerBottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 20px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.footerBottom p {
+  color: #aaa;
+  font-size: 12px;
+}
+
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+  .footerContainer {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 35px;
+  }
+
+  .footerSocial {
+    grid-column: 1 / -1;
+  }
+
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+  .footerSection {
+    padding: 45px 20px 0;
+  }
+
+  .footerContainer {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 15px 10px 35px;
+  }
+
+  .footerSocial {
+    grid-column: auto;
+  }
+
+  .footerShapeLeft {
+    width: 75px;
+  }
+
+  .footerShapeRight {
+    width: 85px;
+  }
+
+  .footerBottom {
+    flex-direction: column;
+    text-align: center;
+    padding: 18px 5px;
+  }
+
+  .footerBottom p {
+    font-size: 11px;
+  }
+
+}
