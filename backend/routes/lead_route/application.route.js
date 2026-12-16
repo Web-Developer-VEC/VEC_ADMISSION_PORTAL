@@ -1,0 +1,13 @@
+const express = require('express');
+const router = express.Router();
+const {
+  saveApplication,
+  getApplicationByEmail,
+  getAllApplications
+} = require('../../controllers/lead_controller/application.controller');
+
+router.post('/save', saveApplication);
+router.get('/get_by_email', getApplicationByEmail);
+router.get('/get_', getAllApplications);
+
+module.exports = router;
