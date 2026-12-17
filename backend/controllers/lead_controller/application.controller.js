@@ -12,6 +12,8 @@ const DOC_FIELDS = [
   "experienceCertificates",
 ];
 
+let isApplicationIndexReady = false;
+
 const parseField = (value, fallback = {}) => {
   if (!value) return fallback;
   if (typeof value === "object") return value;
@@ -22,10 +24,28 @@ const parseField = (value, fallback = {}) => {
   }
 };
 
-const generateApplicationNo = () => {
+// Atomically increments a yearly sequence in MongoDB and enforces a unique index
+const generateUniqueApplicationNo = async () => {
+  const db = mongoose.connection;
+
+  if (!isApplicationIndexReady) {
+    await db
+      .collection("Applications")
+      .createIndex({ applicationNo: 1 }, { unique: true, sparse: true });
+    isApplicationIndexReady = true;
+  }
+
   const year = new Date().getFullYear();
-  const randomDigits = Math.floor(10000 + Math.random() * 90000);
-  return `VEC${year}${randomDigits}`;
+  const counterId = `applicationNo_${year}`;
+
+  const result = await db.collection("Counters").findOneAndUpdate(
+    { _id: counterId },
+    { $inc: { seq: 1 } },
+    { upsert: true, returnDocument: "after" }
+  );
+
+  const seq = result?.value?.seq ?? result?.seq ?? 1;
+  return `VEC${year}${String(seq).padStart(5, "0")}`;
 };
 
 const saveApplication = async (req, res) => {
@@ -63,7 +83,8 @@ const saveApplication = async (req, res) => {
     }
 
     const cleanEmail = email.toString().toLowerCase().trim();
-    console.log(`[INFO] Saving application (${isDraft ? "Draft" : "Submitted"}) for:`, cleanEmail);
+    const status = isDraft ? "In Progress" : "Completed";
+    console.log(`[INFO] Saving application (${status}) for:`, cleanEmail);
 
     const applicationsCollection = mongoose.connection.collection("Applications");
     const usersCollection = mongoose.connection.collection("Users");
@@ -124,14 +145,19 @@ const saveApplication = async (req, res) => {
       },
     };
 
-    const applicationNo = existingApplication?.applicationNo || generateApplicationNo();
-    const status = isDraft ? "Draft" : "Submitted";
+    const applicationNo = existingApplication?.applicationNo
+      ? existingApplication.applicationNo
+      : await generateUniqueApplicationNo();
+
     const now = new Date();
 
     const applicationPayload = {
       applicationNo,
       userId: registeredUser ? registeredUser._id : null,
       status,
+      submittedAt: isDraft
+        ? existingApplication?.submittedAt || null
+        : existingApplication?.submittedAt || now,
       personalDetails: normalizedPersonalDetails,
       academics,
       preferences,
@@ -145,9 +171,9 @@ const saveApplication = async (req, res) => {
         { $set: applicationPayload }
       );
 
-      console.log(`[SUCCESS] Application ${applicationNo} updated for:`, cleanEmail);
+      console.log(`[SUCCESS] Application ${applicationNo} (${status}) updated for:`, cleanEmail);
       return res.status(200).json({
-        message: isDraft ? "Application draft updated" : "Application submitted successfully",
+        message: isDraft ? "Application saved (In Progress)" : "Application completed successfully",
         data: { _id: existingApplication._id, ...applicationPayload },
       });
     }
@@ -155,9 +181,9 @@ const saveApplication = async (req, res) => {
     applicationPayload.createdAt = now;
     const result = await applicationsCollection.insertOne(applicationPayload);
 
-    console.log(`[SUCCESS] Application ${applicationNo} created for:`, cleanEmail);
+    console.log(`[SUCCESS] Application ${applicationNo} (${status}) created for:`, cleanEmail);
     return res.status(201).json({
-      message: isDraft ? "Application draft saved" : "Application submitted successfully",
+      message: isDraft ? "Application saved (In Progress)" : "Application completed successfully",
       data: { _id: result.insertedId, ...applicationPayload },
     });
   } catch (error) {
@@ -218,8 +244,66 @@ const getAllApplications = async (req, res) => {
   }
 };
 
+const getApplicationStatus = async (req, res) => {
+  try {
+    const rawEmail = req.query.email || req.params.email || req.body?.email;
+
+    if (!rawEmail) {
+      console.error("[ERROR] Get application status: Email parameter is required");
+      return res.status(400).json({ error: "Email query parameter is required" });
+    }
+
+    const cleanEmail = rawEmail.toString().toLowerCase().trim();
+    const application = await mongoose.connection
+      .collection("Applications")
+      .findOne(
+        { "personalDetails.basicInfo.email": cleanEmail },
+        {
+          projection: {
+            applicationNo: 1,
+            status: 1,
+            submittedAt: 1,
+            updatedAt: 1,
+            createdAt: 1,
+          },
+        }
+      );
+
+    if (!application) {
+      console.error("[ERROR] Application not found for:", cleanEmail);
+      return res.status(404).json({ error: "Application not found" });
+    }
+
+    const isCompleted =
+      application.status === "Completed" || application.status === "Submitted";
+
+    const normalizedStatus = isCompleted ? "Completed" : "In Progress";
+    const submittedDate = isCompleted
+      ? application.submittedAt || application.updatedAt || application.createdAt
+      : null;
+
+    console.log(
+      `[SUCCESS] Fetched status (${normalizedStatus}) for ${application.applicationNo}:`,
+      cleanEmail
+    );
+
+    return res.json({
+      applicationNo: application.applicationNo,
+      status: normalizedStatus,
+      submittedDate,
+    });
+  } catch (error) {
+    console.error("[ERROR] Failed to fetch application status:", error.message);
+    return res.status(500).json({
+      error: "Failed to fetch application status",
+      details: error.message,
+    });
+  }
+};
+
 module.exports = {
   saveApplication,
   getApplicationByEmail,
   getAllApplications,
+  getApplicationStatus,
 };

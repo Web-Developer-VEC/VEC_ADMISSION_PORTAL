@@ -5,7 +5,6 @@ const api = axios.create({
     headers: {
         "Content-Type": "application/json",
     },
-    withCredentials: true,
 });
 
 // Request interceptor
