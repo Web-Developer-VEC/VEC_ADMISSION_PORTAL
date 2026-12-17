@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -23,8 +24,11 @@ app.use(express.json());
 // Database connection
 connectDB();
 
-app.use('/api',Routes);
 
+// Routes
+app.use("/api", Routes);
+
+// Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
