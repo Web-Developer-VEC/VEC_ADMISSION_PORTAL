@@ -1,0 +1,388 @@
+.page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 16px 24px 40px;
+  background: #fafafa;
+  color: #171717;
+  font-family: "Poppins", Arial, sans-serif;
+}
+
+.container {
+  width: min(1206px, 100%);
+  margin: 0 auto;
+}
+
+/* Back button */
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 16px;
+  border: 1.5px solid #800018;
+  border-radius: 9px;
+  background: #fff;
+  color: #800018;
+  font: 600 14px "Poppins", sans-serif;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.backButton:hover {
+  background: #800018;
+  color: #fff;
+}
+
+/* Heading */
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 20px 0 18px;
+}
+
+.headingIcon {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #fff6dc;
+  color: #111;
+}
+
+.heading h1 {
+  margin: 0 0 2px;
+  color: #800018;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.heading p {
+  margin: 0;
+  color: #333;
+  font-size: 14px;
+}
+
+/* Main card */
+.card {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 19px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.045);
+  padding: 20px 31px 22px;
+}
+
+.section {
+  margin-bottom: 22px;
+}
+
+/* Section heading bar */
+.sectionTitle {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 12px;
+  border-radius: 10px;
+  background: #f8f5ef;
+  margin-bottom: 12px;
+}
+
+.sectionTitle > span {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #fff6df;
+  color: #111;
+}
+
+.sectionTitle svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2.1;
+}
+
+.sectionTitle h2 {
+  margin: 0;
+  color: #800018;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* Two-column grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 60px;
+  padding: 0 14px;
+}
+
+/* Field */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field > label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field > label b {
+  color: #97001c;
+}
+
+.field > label small {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid #aeb0b3;
+  border-radius: 7px;
+  background: #fff;
+  color: #171717;
+  font: 14px "Poppins", Arial, sans-serif;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.field input::placeholder {
+  color: #9a9a9a;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #800018;
+  box-shadow: 0 0 0 2px rgba(128, 0, 24, 0.08);
+}
+
+.field select:disabled {
+  background: #f3f3f3;
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  font-size: 12px;
+  color: #c0182d;
+}
+
+/* Input with icon */
+.withIcon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.withIcon > svg:first-child {
+  position: absolute;
+  left: 14px;
+  color: #333;
+  pointer-events: none;
+}
+
+.withIcon input {
+  padding-left: 42px;
+  padding-right: 42px;
+}
+
+.eye {
+  position: absolute;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: none;
+  background: none;
+  color: #555;
+  cursor: pointer;
+}
+
+.eye:hover {
+  color: #800018;
+}
+
+/* Locked (non-editable) fields */
+.locked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px dashed #b9b9b9;
+  border-radius: 7px;
+  background: #f1f1f1;
+  color: #555;
+  font-size: 14px;
+  cursor: not-allowed;
+}
+
+.locked em {
+  font-style: normal;
+  font-weight: 600;
+  color: #333;
+  padding-right: 10px;
+  border-right: 1px solid #c8c8c8;
+}
+
+.locked span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.locked svg {
+  color: #777;
+  flex-shrink: 0;
+}
+
+.locked small {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #e3e3e3;
+  color: #555;
+}
+
+.note {
+  margin: 10px 14px 0;
+  font-size: 12px;
+  color: #6b6b6b;
+}
+
+/* Password strength */
+.strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #6b6b6b;
+}
+
+.bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.bars i {
+  height: 5px;
+  border-radius: 99px;
+  background: #e5e5e5;
+}
+
+.bars i.s1 { background: #d93025; }
+.bars i.s2 { background: #f29900; }
+.bars i.s3 { background: #d4c200; }
+.bars i.s4 { background: #1a7f4b; }
+
+/* Buttons */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid #dedede;
+}
+
+.actions button {
+  height: 40px;
+  border-radius: 9px;
+  padding: 0 29px;
+  font: 700 14px "Poppins", sans-serif;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.discardButton {
+  min-width: 120px;
+  border: 1px solid #c9c9c9;
+  background: #fff;
+  color: #171717;
+}
+
+.discardButton:hover:not(:disabled) {
+  background: #eee;
+}
+
+.saveButton {
+  min-width: 170px;
+  border: none;
+  background: #e5ae00;
+  color: #171717;
+}
+
+.saveButton:hover:not(:disabled) {
+  background: #cf9c00;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  color: #fff;
+  font: 500 14px "Poppins", sans-serif;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.ok { background: #1a7f4b; }
+.bad { background: #c0182d; }
+
+/* Loading */
+.loading {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: #800018;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .grid { column-gap: 25px; }
+  .card { padding: 18px 20px; }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .page { padding: 14px 12px 25px; }
+  .grid { grid-template-columns: 1fr; padding: 0 4px; }
+  .grid > div:empty { display: none; }
+  .heading h1 { font-size: 23px; }
+  .heading p { font-size: 12px; }
+  .card { padding: 15px 12px; border-radius: 13px; }
+  .actions { gap: 10px; }
+  .actions button { flex: 1; min-width: 0; padding: 0 8px; }
+}

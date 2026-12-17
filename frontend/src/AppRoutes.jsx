@@ -15,7 +15,7 @@ const AppRoutes = () => {
 
       <Route path="/admin" element={<AdminDashboard />} />
 
-      <Route path="/student" element={<StudentDashboard />} />
+      <Route path="/student/dashboard" element={<StudentDashboard />} />
 
       <Route path="/student/profile" element={<StudentProfile />} />
 
