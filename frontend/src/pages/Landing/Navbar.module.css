@@ -10,7 +10,6 @@
 
     padding: 6px 22px;   /* reduced */
     background: white;
-    border-bottom: 3px solid #e5a100;
 
     position: sticky;
     top: 0;
@@ -171,4 +170,82 @@
     .centerTitle {
         font-size: 15px;
     }
+}
+
+.studentActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  padding: 0 24px;
+}
+
+.actionButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #7a1f2b;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.actionButton:hover {
+  background-color: #f5b301;
+  color: #ffffff;
+}
+
+.profileWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.profileDropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 190px;
+  padding: 7px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.14);
+  z-index: 1000;
+  animation: dropdownFade 0.18s ease;
+}
+
+.profileDropdown button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #333333;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profileDropdown button:hover {
+  background: #fff5d6;
+  color: #7a1f2b;
+}
+
+@keyframes dropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
