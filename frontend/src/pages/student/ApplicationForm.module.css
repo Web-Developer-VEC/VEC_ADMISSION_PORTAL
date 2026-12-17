@@ -1,34 +1,97 @@
-/* Page */
-.page { background: #fff; color: #000; }
+/* Theme */
+.page {
+  --white: #ffffff;
+  --gold: #fdcc03;
+  --maroon: #800000;
+  --maroon-dark: #5c0000;
+  --text: #171412;
+  --gray: #6e6a66;
+  --line: #e9e5de;
+  --field-line: #d9d4cb;
+  --danger: #c62828;
+  --shadow: 0 1px 2px rgba(40, 20, 10, 0.05), 0 8px 24px rgba(40, 20, 10, 0.06);
+
+  background: var(--white);
+  color: var(--text);
+}
 .page * { box-sizing: border-box; }
 .page main h2,
-.page main h3 { color: #000; }
+.page main h3 { color: var(--text); }
+
+/* Page title and step indicator (styled without changing JSX) */
+.page main > div:nth-child(2) {
+  padding: 16px 20px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.page main > div:first-child p {
+  margin-top: 10px !important; /* overrides the inline 4px in JSX */
+  font-size: 14px;
+}
 
 /* Step heading */
-.stepHeading { margin: 20px 0; }
-.stepHeading h2 { margin: 0; font-size: 18px; font-weight: 600; }
-.stepHeading p { margin: 4px 0 0; font-size: 13px; color: #666; }
-
-/* Sections */
-.card { margin: 0 0 28px; }
+.stepHeading { margin: 26px 0 16px; text-align: left; }
+.stepHeading h2 { margin: 0; font-size: 22px; font-weight: 700; text-align: left; }
+.stepHeading p { margin: 4px 0 0; font-size: 13px; color: var(--gray); }
+.applicationTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--text);
+}
+/* Numbered section cards */
+.page form { counter-reset: section; }
+.card {
+  counter-increment: section;
+  margin: 0 0 18px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
 .cardHeader {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 8px;
-  padding-bottom: 6px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid #ccc;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px 26px 14px;
+  border-bottom: 1px solid var(--line);
 }
-.cardTitle { margin: 0; font-size: 15px; font-weight: 600; }
-.cardText { margin: 2px 0 0; font-size: 12px; color: #666; }
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.cardTitle::before {
+  content: counter(section);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  color: var(--gold);
+  background: var(--maroon);
+  border-radius: 8px;
+}
+.cardText { margin: 4px 0 0 40px; font-size: 12px; color: var(--gray); }
 
 /* Grid */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 14px 20px;
+  gap: 18px 22px;
+  padding: 22px 26px 26px;
 }
 .full { grid-column: 1 / -1; }
 @media (min-width: 640px) {
@@ -41,77 +104,222 @@
 
 /* Fields */
 .field { min-width: 0; }
-.label { display: block; margin: 0 0 4px; font-size: 13px; color: #222; }
-.required { margin-left: 3px; color: #800000; }
+.label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #3d3935;
+}
+.field:focus-within .label { color: var(--maroon); }
+.required { margin-left: 3px; color: var(--maroon); }
+
 .control {
   display: block;
   width: 100%;
-  height: 36px;
+  height: 46px;
   margin: 0;
-  padding: 0 10px;
+  padding: 0 14px;
   font: inherit;
   font-size: 14px;
-  color: #000;
-  background-color: #fff;
-  border: 1px solid #bbb;
-  border-radius: 3px;
+  color: var(--text);
+  background-color: var(--white);
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(40, 20, 10, 0.05);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
+.control::placeholder { color: #a8a39d; }
+.control:hover { border-color: #b5ad9f; }
 .control:focus {
   outline: none;
-  border-color: #fdcc03;
-  box-shadow: 0 0 0 3px rgba(253, 204, 3, 0.55);
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 4px rgba(253, 204, 3, 0.35);
 }
-.hasError .control { border-color: #c00; }
-.error { margin: 4px 0 0; font-size: 12px; color: #c00; }
+
+/* Dropdown arrow */
+select.control {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23800000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* Errors */
+.hasError .label { color: var(--danger); }
+.hasError .control { border-color: var(--danger); background-color: #fff7f7; }
+.hasError .control:focus { box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.15); }
+.error { margin: 5px 0 0; font-size: 12px; color: var(--danger); }
 
 /* Checkbox and declaration */
-.check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; }
-.check input { flex-shrink: 0; margin: 3px 0 0; accent-color: #800000; }
-.note { margin: 0; font-size: 13px; line-height: 1.6; }
-
-/* File uploads */
-.upload { min-width: 0; }
-.uploadLabel { display: block; margin-bottom: 4px; font-size: 13px; }
-.upload input { display: block; width: 100%; font-size: 13px; }
-.upload input::file-selector-button {
-  margin-right: 8px;
-  padding: 5px 10px;
-  background: #f2f2f2;
-  border: 1px solid #bbb;
-  border-radius: 3px;
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 15px;
+  font-size: 13px;
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
   cursor: pointer;
 }
-.fileName { display: block; margin-top: 4px; font-size: 12px; color: #666; }
+.check:has(input:checked) { background: #fffaea; border-color: var(--gold); }
+.check input {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
+  accent-color: var(--maroon);
+}
+.note {
+  margin: 0;
+  padding: 16px 18px;
+  font-size: 13px;
+  line-height: 1.7;
+  background: #fffaea;
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+}
 
-/* Buttons */
+/* File uploads */
+.upload {
+  min-width: 0;
+  padding: 18px;
+  background: #fdfcfa;
+  border: 1.5px dashed #cbc4b6;
+  border-radius: 12px;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.upload:hover,
+.upload:focus-within { border-color: var(--maroon); background: #fffdf4; }
+.upload:has(.fileName) { border-style: solid; border-color: var(--gold); background: #fffaea; }
+.uploadLabel { display: block; margin-bottom: 12px; font-size: 13px; font-weight: 600; }
+.upload input { display: block; width: 100%; font-size: 12.5px; color: var(--gray); }
+.upload input::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--white);
+  background: var(--maroon);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.fileName {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--maroon);
+  overflow-wrap: anywhere;
+}
+
+/* Sticky action bar */
 .actions {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 0;
-  border-top: 1px solid #ccc;
+  padding: 14px 20px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(40, 20, 10, 0.12);
 }
 .button {
-  height: 36px;
-  padding: 0 18px;
+  height: 44px;
+  padding: 0 24px;
   font: inherit;
-  font-size: 13px;
-  color: #800000;
-  background: #fff;
-  border: 1px solid #800000;
-  border-radius: 3px;
-  cursor: pointer;
-}
-.button:disabled { opacity: 0.4; cursor: not-allowed; }
-.button.primary {
-  color: #000;
+  font-size: 13.5px;
   font-weight: 600;
-  background: #fdcc03;
-  border-color: #fdcc03;
+  color: var(--maroon);
+  background: var(--white);
+  border: 1px solid var(--maroon);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s, box-shadow 0.2s;
 }
-.button.primary:hover {
-  color: #fff;
-  background: #800000;
-  border-color: #800000;
+.button:hover:not(:disabled) { background: #fdf3f3; }
+.button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.button:disabled { opacity: 0.4; cursor: not-allowed; }
+.button.primary { color: var(--white); background: var(--maroon); }
+.button.primary:hover:not(:disabled) {
+  background: var(--maroon-dark);
+  box-shadow: 0 6px 16px rgba(128, 0, 0, 0.25);
 }
-.button.small { height: 30px; }
+.button.small { height: 32px; padding: 0 14px; font-size: 12px; }
+
+/* Mobile */
+@media (max-width: 639px) {
+  .page main > div:nth-child(2) { padding: 12px; }
+  .cardHeader { padding: 14px 16px 12px; }
+  .grid { padding: 16px; }
+  .actions { padding: 10px; }
+  .button { padding: 0 14px; }
+}
+
+/* SweetAlert */
+:global(.swal2-popup) {
+  font-family: "Poppins", sans-serif;
+  border-radius: 16px;
+}
+:global(.swal2-title) {
+  font-size: 22px;
+  font-weight: 600;
+}
+:global(.swal2-html-container) {
+  font-size: 14px;
+}
+:global(.swal2-confirm) {
+  border-radius: 8px !important;
+  padding: 10px 28px !important;
+}
+
+/* Fix application heading visibility on mobile */
+@media (max-width: 639px) {
+  .page main > div:first-child {
+    position: relative;
+    padding-top: 8px;
+    overflow: visible;
+  }
+
+  .page main > div:first-child h2 {
+    display: block;
+    visibility: visible;
+    line-height: 1.5;
+    margin: 0;
+  }
+}
+
+
+/* Page title: centred, no card behind it */
+.page main > div:first-child {
+  padding: 8px 0 4px;
+  text-align: center;
+}
+.page main .applicationTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--maroon);
+}
+.page main .applicationTitle::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin: 6px auto 0;
+  background: var(--gold);
+  border-radius: 3px;
+}
+.page main > div:first-child p:empty { display: none; }
+/* Stepper: end the row at step 4, with no empty space after it */
+.page main > div:nth-child(2) > div:first-child > div:last-child {
+  flex: 0 0 auto;
+}
