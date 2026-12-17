@@ -24,7 +24,6 @@ app.use(express.json());
 // Database connection
 connectDB();
 
-
 // Routes
 app.use("/api", Routes);
 
