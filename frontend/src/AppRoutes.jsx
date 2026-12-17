@@ -23,7 +23,7 @@ const AppRoutes = () => {
       
       <Route path="/student/myqueries" element={<MyQueries/>}/>
 
-      <Route path="/application" element={<ApplicationForm />} />
+      <Route path="/student/application" element={<ApplicationForm />} />
     </Routes>
   );
 };
