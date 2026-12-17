@@ -5,6 +5,7 @@ import AdminDashboard from "./pages/admin/Admindashboard";
 import StudentDashboard from "./pages/student/studentdashboard";
 import History from "./pages/student/History";
 import QueryCard from "./pages/student/querycard"
+import MyQueries from "./pages/student/MyQueries";
 import ApplicationForm from "./pages/student/ApplicationForm";
 
 const AppRoutes = () => {
