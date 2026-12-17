@@ -18,5 +18,8 @@
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: "Poppins", sans-serif;
+}
+* {
+  font-family: "poppins", sans-serif !important;
 }

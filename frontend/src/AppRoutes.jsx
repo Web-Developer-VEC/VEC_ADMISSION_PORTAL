@@ -5,6 +5,7 @@ import AdminDashboard from "./pages/admin/Admindashboard";
 import StudentDashboard from "./pages/student/studentdashboard";
 import History from "./pages/student/History";
 import QueryCard from "./pages/student/querycard"
+import MyQueries from "./pages/student/MyQueries";
 import ApplicationForm from "./pages/student/ApplicationForm";
 
 const AppRoutes = () => {
@@ -19,6 +20,8 @@ const AppRoutes = () => {
       <Route path="/student/history" element={<History />} />
       
       <Route path="/student/querycard" element={<QueryCard/>}/>
+
+      <Route path="/student/myqueries" element={<MyQueries/>}/>
 
       <Route path="/application" element={<ApplicationForm />} />
     </Routes>

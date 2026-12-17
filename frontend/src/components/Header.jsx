@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import VECLogo from "../assets/VEC_Logo.png";
 import QueryCard from "../pages/student/querycard"; // adjust the path if QueryCard.jsx is elsewhere
 
@@ -6,6 +7,7 @@ const Header = () => {
   const headerRef = useRef(null);
   const helpButtonRef = useRef(null);
   const [queryOpen, setQueryOpen] = useState(false);
+  const navigate = useNavigate();
 
   const closeQuery = () => {
     setQueryOpen(false);
@@ -15,6 +17,11 @@ const Header = () => {
   const handleSubmit = (data) => {
     console.log("Query submitted:", data); // connect your API here
     closeQuery();
+  };
+
+  const handleMyQueries = () => {
+    setQueryOpen(false); // close the popup, then open the page
+    navigate("/student/myqueries");
   };
 
   useLayoutEffect(() => {
@@ -112,7 +119,12 @@ const Header = () => {
       </nav>
 
       {/* Query popup: opens on top of whatever page is showing */}
-      <QueryCard open={queryOpen} onClose={closeQuery} onSubmit={handleSubmit} />
+      <QueryCard
+        open={queryOpen}
+        onClose={closeQuery}
+        onSubmit={handleSubmit}
+        onMyQueries={handleMyQueries}
+      />
     </>
   );
 };

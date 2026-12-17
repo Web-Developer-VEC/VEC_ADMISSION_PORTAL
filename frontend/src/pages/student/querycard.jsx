@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { MessageCircle, Send } from "lucide-react";
 
 const TYPES = ["Admission Query", "General Query"];
 const ADMISSION_CATEGORIES = [
@@ -9,152 +10,42 @@ const ADMISSION_CATEGORIES = [
 ];
 const GENERAL_CATEGORIES = ["Hostel", "Infrastructure", "Other General Queries"];
 const MAX_SIZE = 5 * 1024 * 1024;
+
 const MAX_CHARS = 500;
 
-const css = `
-.sp-scope {
-    --maroon: #7a1c27;
-    --maroon-dark: #5c121b;
-    --yellow: #f4b920;
-    --yellow-soft: #fdf0c8;
-    --ink: #3b1a1f;
-    --muted: #7d6b6e;
-    --line: #d9d0d1;
-    --red: #d32f2f;
-    font-family: Inter, "Segoe UI", system-ui, sans-serif;
-    color: var(--ink);
-}
-.sp-scope *, .sp-scope *::before, .sp-scope *::after { box-sizing: border-box; }
+/*
+  NOTE: every padding / margin class below starts with "!" (important).
+  Your global CSS has an unlayered reset (* { margin:0; padding:0 }) that
+  otherwise overrides Tailwind's p-* and m-* classes.
+*/
 
-/* popup (z-index is above the fixed header, which is 1000) */
-.sp-back {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(40, 12, 16, 0.55);
-}
-.sp-card {
-    width: 100%;
-    max-width: 640px;
-    max-height: calc(100vh - 48px);
-    overflow-y: auto;
-    background: #fff;
-    border-radius: 14px;
-    box-shadow: 0 20px 70px rgba(30, 5, 10, 0.35);
-}
-.sp-head {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 28px 32px 24px;
-    border-bottom: 1px solid #ece6e7;
-}
-.sp-head > div { flex: 1; }
-.sp-eyebrow { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 1.6px; color: var(--maroon); }
-.sp-head h3 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.7px; color: var(--maroon); }
-.sp-head p { margin: 10px 0 0; font-size: 15px; color: var(--muted); }
-.sp-x {
-    padding: 0 2px;
-    border: 0;
-    background: none;
-    color: var(--maroon);
-    font: inherit;
-    font-size: 26px;
-    line-height: 1;
-    cursor: pointer;
-}
-.sp-x:hover { color: var(--maroon-dark); }
-.sp-x:focus, .sp-x:focus-visible { outline: none; }
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7a1c27]";
 
-.sp-form { display: flex; flex-direction: column; gap: 22px; padding: 28px 32px 32px; }
-.sp-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
-.sp-field { display: flex; flex-direction: column; gap: 9px; font-size: 14px; font-weight: 600; color: #1f0a0d; }
-.sp-req { color: var(--red); }
-.sp-opt { color: var(--muted); font-weight: 400; }
-.sp-input {
-    width: 100%;
-    padding: 14px 16px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #fff;
-    color: var(--ink);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 400;
-}
-.sp-input::placeholder { color: #b8adaf; font-weight: 400; opacity: 1; }
-select.sp-input:required:invalid { color: #b8adaf; }
-select.sp-input option { color: var(--ink); }
-textarea.sp-input { min-height: 120px; resize: vertical; line-height: 1.55; }
-.sp-input:hover { border-color: #b9a9ab; }
-.sp-input:focus { outline: none; border-color: var(--maroon); }
-.sp-scope :is(.sp-file, .sp-link, .sp-btn):focus-visible {
-    outline: 2px solid var(--maroon);
-    outline-offset: 2px;
-}
-.sp-file {
-    padding: 20px 14px;
-    border: 1px dashed #c4b6b8;
-    border-radius: 8px;
-    background: #fbf9f9;
-    color: var(--ink);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    text-align: center;
-    cursor: pointer;
-    overflow-wrap: anywhere;
-}
-.sp-file:hover { border-color: var(--maroon); background: #fff; }
-.sp-file small { display: block; margin-top: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
-.sp-link {
-    align-self: flex-start;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--maroon);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 400;
-    text-decoration: underline;
-    cursor: pointer;
-}
-.sp-count { margin-top: -4px; font-size: 13px; font-weight: 400; color: var(--muted); }
-.sp-note { margin: 0; padding: 12px 14px; border-radius: 6px; font-size: 13px; line-height: 1.55; background: var(--yellow-soft); }
-.sp-note.err { background: #f8e4e6; color: var(--maroon-dark); }
-.sp-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.sp-btn { padding: 12px 24px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.sp-btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--maroon); }
-.sp-btn.ghost:hover { background: #fff; border-color: var(--maroon); color: var(--maroon); }
-.sp-btn.solid {
-    background: var(--yellow);
-    border: 1px solid var(--yellow);
-    color: #000;
-    transition: background 0.2s ease, color 0.2s ease;
-}
-.sp-btn.solid:hover { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+const inputCls =
+  "w-full !px-4 !py-[14px] border border-[#d9d0d1] rounded-lg bg-white text-[#3b1a1f] " +
+  "text-[15px] font-normal placeholder:text-[#b8adaf] placeholder:opacity-100 " +
+  "hover:border-[#b9a9ab] focus:outline-none focus:border-[#7a1c27] " +
+  "[&_option]:text-[#3b1a1f]";
 
-@media (max-width: 520px) {
-    .sp-head, .sp-form { padding-left: 20px; padding-right: 20px; }
-    .sp-actions { flex-direction: column-reverse; }
-    .sp-btn { width: 100%; }
-}
-`;
+const selectCls = `${inputCls} [&:required:invalid]:text-[#b8adaf]`;
 
-export default function QueryCard({ open, onClose, onSubmit }) {
-  return (
-    <div className="sp-scope">
-      <style>{css}</style>
-      {open && <QueryPopup onClose={onClose} onSubmit={onSubmit} />}
-    </div>
-  );
+const fieldCls =
+  "flex flex-col gap-[9px] text-[14px] font-semibold text-[#1f0a0d]";
+
+const btnCls = `!px-6 !py-3 rounded-lg text-[14px] font-semibold cursor-pointer max-[520px]:w-full ${focusRing}`;
+
+export default function QueryCard({ open, onClose, onSubmit, onMyQueries }) {
+  return open ? (
+    <QueryPopup
+      onClose={onClose}
+      onSubmit={onSubmit}
+      onMyQueries={onMyQueries}
+    />
+  ) : null;
 }
 
-function QueryPopup({ onClose, onSubmit }) {
+function QueryPopup({ onClose, onSubmit, onMyQueries }) {
   const [file, setFile] = useState(null);
   const [description, setDescription] = useState("");
   const [note, setNote] = useState({ text: "", error: false });
@@ -162,6 +53,7 @@ function QueryPopup({ onClose, onSubmit }) {
   const [category, setCategory] = useState("");
   const fileInput = useRef(null);
   const nameInput = useRef(null);
+
 
   useEffect(() => {
     nameInput.current?.focus();
@@ -217,55 +109,83 @@ function QueryPopup({ onClose, onSubmit }) {
 
   return (
     <div
-      className="sp-back"
+      className="fixed inset-0 z-[2000] flex items-center justify-center !p-6 bg-[rgba(40,12,16,0.55)]"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <section
-        className="sp-card"
+        className="w-full max-w-[640px] max-h-[calc(100vh-48px)] overflow-y-auto bg-white rounded-[14px] shadow-[0_20px_70px_rgba(30,5,10,0.35)] text-[#3b1a1f] font-[Inter,'Segoe_UI',system-ui,sans-serif]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="sp-title"
       >
-        <header className="sp-head">
-          <div>
-            <p className="sp-eyebrow">STUDENT SUPPORT</p>
-            <h3 id="sp-title">Submit a query</h3>
-            <p>Have a question or something to report? Let us know.</p>
+        {/* Header */}
+        <header className="!px-5 min-[521px]:!px-8 !pt-7 !pb-6 border-b border-[#ece6e7]">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="!mb-2 text-[11px] font-semibold tracking-[1.6px] text-[#7a1c27]">
+                STUDENT SUPPORT
+              </p>
+              <h3
+                id="sp-title"
+                className="flex items-center gap-3 text-[28px] font-semibold tracking-[-0.7px] text-[#7a1c27]"
+              >
+                Submit a query
+                <Send size={26} aria-hidden="true" />
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close query form"
+              className="!px-[2px] border-0 bg-transparent text-[#7a1c27] text-[26px] leading-none cursor-pointer hover:text-[#5c121b] focus:outline-none focus-visible:outline-none"
+            >
+              ×
+            </button>
           </div>
-          <button
-            type="button"
-            className="sp-x"
-            onClick={onClose}
-            aria-label="Close query form"
-          >
-            ×
-          </button>
+
+          <div className="flex flex-wrap items-end justify-between gap-3 !mt-[10px]">
+            <p className="text-[15px] text-[#7d6b6e]">
+              Have a question or something to report? Let us know.
+            </p>
+            <button
+              type="button"
+              onClick={onMyQueries}
+              className={`inline-flex items-center gap-2 whitespace-nowrap !px-[16px] !py-[8px] rounded-lg border border-[#f4b920] bg-[#f4b920] text-black text-[13px] font-semibold cursor-pointer transition-[background-color,color,border-color] duration-200 ease-in-out hover:bg-[#7a1c27] hover:border-[#7a1c27] hover:text-white ${focusRing}`}
+            >
+              <MessageCircle size={16} aria-hidden="true" />
+              My Queries
+            </button>
+          </div>
         </header>
 
-        <form className="sp-form" onSubmit={submit}>
-          <label className="sp-field">
+        {/* Form */}
+        <form
+          className="flex flex-col gap-[22px] !px-5 min-[521px]:!px-8 !pt-7 !pb-8"
+          onSubmit={submit}
+        >
+          <label className={fieldCls}>
             <span>
-              Name <span className="sp-req">*</span>
+              Name <span className="text-[#d32f2f]">*</span>
             </span>
             <input
               ref={nameInput}
               name="name"
-              className="sp-input"
+              className={inputCls}
               autoComplete="name"
               placeholder="Enter your full name"
               required
             />
           </label>
 
-          <div className="sp-row">
-            <label className="sp-field">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-[18px]">
+            <label className={fieldCls}>
               <span>
-                Query type <span className="sp-req">*</span>
+                Query type <span className="text-[#d32f2f]">*</span>
               </span>
               <select
                 name="type"
                 required
-                className="sp-input"
+                className={selectCls}
                 value={queryType}
                 onChange={(e) => {
                   setQueryType(e.target.value);
@@ -283,14 +203,14 @@ function QueryPopup({ onClose, onSubmit }) {
               </select>
             </label>
 
-            <label className="sp-field">
+            <label className={fieldCls}>
               <span>
-                Query category <span className="sp-req">*</span>
+                Query category <span className="text-[#d32f2f]">*</span>
               </span>
               <select
                 name="category"
                 required
-                className="sp-input"
+                className={selectCls}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 disabled={!queryType}
@@ -307,14 +227,14 @@ function QueryPopup({ onClose, onSubmit }) {
             </label>
           </div>
 
-          <div className="sp-field">
+          <div className={fieldCls}>
             <label htmlFor="sp-desc">
-              Query description <span className="sp-req">*</span>
+              Query description <span className="text-[#d32f2f]">*</span>
             </label>
             <textarea
               id="sp-desc"
               name="description"
-              className="sp-input"
+              className={`${inputCls} min-h-[120px] resize-y leading-[1.55]`}
               rows={4}
               required
               maxLength={MAX_CHARS}
@@ -322,14 +242,18 @@ function QueryPopup({ onClose, onSubmit }) {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe your query. Include any details that will help us understand."
             />
-            <p className="sp-count" aria-live="polite">
+            <p
+              className="!-mt-1 text-[13px] font-normal text-[#7d6b6e]"
+              aria-live="polite"
+            >
               Total character count: {description.length}/{MAX_CHARS}
             </p>
           </div>
 
-          <div className="sp-field">
+          <div className={fieldCls}>
             <span>
-              Attachment <span className="sp-opt">(optional)</span>
+              Attachment{" "}
+              <span className="font-normal text-[#7d6b6e]">(optional)</span>
             </span>
             <input
               ref={fileInput}
@@ -341,18 +265,22 @@ function QueryPopup({ onClose, onSubmit }) {
             />
             <button
               type="button"
-              className="sp-file"
               onClick={() => fileInput.current?.click()}
+              className={`!px-[14px] !py-5 border border-dashed border-[#c4b6b8] rounded-lg bg-[#fbf9f9] text-[#3b1a1f] text-[14px] font-medium text-center cursor-pointer [overflow-wrap:anywhere] hover:border-[#7a1c27] hover:bg-white ${focusRing}`}
             >
               {file ? file.name : "Choose a file"}
-              <small>
+              <small className="block !mt-[6px] text-[12px] font-normal text-[#7d6b6e]">
                 {file
                   ? "Click to replace attachment"
                   : "PDF, JPG or PNG · Up to 5 MB"}
               </small>
             </button>
             {file && (
-              <button type="button" className="sp-link" onClick={removeFile}>
+              <button
+                type="button"
+                onClick={removeFile}
+                className={`self-start !p-0 border-0 bg-transparent text-[#7a1c27] text-[13px] font-normal underline cursor-pointer ${focusRing}`}
+              >
                 Remove attachment
               </button>
             )}
@@ -360,18 +288,29 @@ function QueryPopup({ onClose, onSubmit }) {
 
           {note.text && (
             <p
-              className={`sp-note${note.error ? " err" : ""}`}
+              className={`!px-[14px] !py-3 rounded-md text-[13px] leading-[1.55] ${
+                note.error
+                  ? "bg-[#f8e4e6] text-[#5c121b]"
+                  : "bg-[#fdf0c8]"
+              }`}
               role={note.error ? "alert" : "status"}
             >
               {note.text}
             </p>
           )}
 
-          <div className="sp-actions">
-            <button type="button" className="sp-btn ghost" onClick={onClose}>
+          <div className="flex justify-end gap-[10px] max-[520px]:flex-col-reverse">
+            <button
+              type="button"
+              onClick={onClose}
+              className={`${btnCls} bg-white border border-[#d9d0d1] text-[#7a1c27] hover:border-[#7a1c27]`}
+            >
               Cancel
             </button>
-            <button type="submit" className="sp-btn solid">
+            <button
+              type="submit"
+              className={`${btnCls} bg-[#f4b920] border border-[#f4b920] text-black transition-[background-color,color,border-color] duration-200 ease-in-out hover:bg-[#7a1c27] hover:border-[#7a1c27] hover:text-white`}
+            >
               Submit query
             </button>
           </div>
