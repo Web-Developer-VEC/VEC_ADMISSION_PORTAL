@@ -10,8 +10,7 @@ const ADMISSION_CATEGORIES = [
 ];
 const GENERAL_CATEGORIES = ["Hostel", "Infrastructure", "Other General Queries"];
 const MAX_SIZE = 5 * 1024 * 1024;
-const GENERAL_CATEGORIES = ["Hostel", "Infrastructure", "Other General Queries"];
-const MAX_SIZE = 5 * 1024 * 1024;
+
 const MAX_CHARS = 500;
 
 /*
@@ -54,8 +53,7 @@ function QueryPopup({ onClose, onSubmit, onMyQueries }) {
   const [category, setCategory] = useState("");
   const fileInput = useRef(null);
   const nameInput = useRef(null);
-  const fileInput = useRef(null);
-  const nameInput = useRef(null);
+
 
   useEffect(() => {
     nameInput.current?.focus();
