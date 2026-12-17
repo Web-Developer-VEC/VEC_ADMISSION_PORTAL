@@ -203,7 +203,7 @@ export default function StudentProfile() {
       <div className={styles.container}>
 
         {/* Back button */}
-        <button type="button" className={styles.backButton} onClick={() => navigate("/student")}>
+        <button type="button" className={styles.backButton} onClick={() => navigate("/student/dashboard")}>
           <ArrowLeft size={19} />
           Back to Dashboard
         </button>
