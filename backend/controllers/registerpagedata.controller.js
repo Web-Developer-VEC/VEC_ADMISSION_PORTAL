@@ -1,49 +1,52 @@
+
 const STATE_CITIES = {
-  "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur", "Nellore", "Kurnool", "Tirupati", "Rajahmundry", "Kakinada", "Anantapur"],
-  "Arunachal Pradesh": ["Itanagar", "Naharlagun", "Pasighat", "Tawang"],
-  "Assam": ["Guwahati", "Silchar", "Dibrugarh", "Jorhat", "Nagaon", "Tezpur"],
-  "Bihar": ["Patna", "Gaya", "Bhagalpur", "Muzaffarpur", "Purnia", "Darbhanga"],
-  "Chhattisgarh": ["Raipur", "Bhilai", "Bilaspur", "Korba", "Durg"],
-  "Goa": ["Panaji", "Margao", "Vasco da Gama", "Mapusa", "Ponda"],
-  "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Bhavnagar", "Jamnagar", "Gandhinagar"],
-  "Haryana": ["Gurugram", "Faridabad", "Panipat", "Ambala", "Karnal", "Hisar", "Rohtak"],
-  "Himachal Pradesh": ["Shimla", "Dharamshala", "Solan", "Mandi", "Kullu"],
-  "Jharkhand": ["Ranchi", "Jamshedpur", "Dhanbad", "Bokaro", "Hazaribagh"],
-  "Karnataka": ["Bengaluru", "Mysuru", "Mangaluru", "Hubballi-Dharwad", "Belagavi", "Kalaburagi", "Davanagere", "Shivamogga"],
-  "Kerala": ["Thiruvananthapuram", "Kochi", "Kozhikode", "Thrissur", "Kollam", "Kannur", "Palakkad", "Alappuzha", "Kottayam"],
-  "Madhya Pradesh": ["Bhopal", "Indore", "Jabalpur", "Gwalior", "Ujjain", "Sagar"],
-  "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Thane", "Nashik", "Aurangabad", "Solapur", "Kolhapur"],
-  "Manipur": ["Imphal", "Thoubal", "Bishnupur"],
-  "Meghalaya": ["Shillong", "Tura", "Jowai"],
-  "Mizoram": ["Aizawl", "Lunglei", "Champhai"],
-  "Nagaland": ["Kohima", "Dimapur", "Mokokchung"],
-  "Odisha": ["Bhubaneswar", "Cuttack", "Rourkela", "Berhampur", "Sambalpur"],
-  "Punjab": ["Ludhiana", "Amritsar", "Jalandhar", "Patiala", "Bathinda", "Mohali"],
-  "Rajasthan": ["Jaipur", "Jodhpur", "Udaipur", "Kota", "Bikaner", "Ajmer"],
-  "Sikkim": ["Gangtok", "Namchi", "Gyalshing"],
-  "Tamil Nadu": [
-    "Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli",
-    "Tiruppur", "Vellore", "Erode", "Thoothukudi", "Thanjavur", "Dindigul",
-    "Kancheepuram", "Tiruvallur", "Chengalpattu", "Cuddalore", "Hosur", "Nagercoil",
-    "Karur", "Namakkal", "Sivakasi", "Kumbakonam", "Villupuram", "Pudukkottai",
-    "Krishnagiri", "Dharmapuri", "Virudhunagar", "Nagapattinam", "Ranipet",
-    "Tirupattur", "Kallakurichi", "Tenkasi", "Ariyalur", "Perambalur",
-    "Mayiladuthurai", "Theni", "Ramanathapuram", "Nilgiris"
-  ],
-  "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar", "Khammam", "Secunderabad"],
-  "Tripura": ["Agartala", "Udaipur", "Dharmanagar"],
-  "Uttar Pradesh": ["Lucknow", "Kanpur", "Ghaziabad", "Agra", "Varanasi", "Meerut", "Prayagraj", "Bareilly", "Noida", "Aligarh"],
-  "Uttarakhand": ["Dehradun", "Haridwar", "Roorkee", "Haldwani", "Rishikesh", "Nainital"],
-  "West Bengal": ["Kolkata", "Howrah", "Durgapur", "Asansol", "Siliguri", "Kharagpur"],
   "Andaman and Nicobar Islands": ["Port Blair"],
+  "Andhra Pradesh": ["Anantapur", "Guntur", "Kakinada", "Kurnool", "Nellore", "Rajahmundry", "Tirupati", "Vijayawada", "Visakhapatnam"],
+  "Arunachal Pradesh": ["Itanagar", "Naharlagun", "Pasighat", "Tawang"],
+  "Assam": ["Dibrugarh", "Guwahati", "Jorhat", "Nagaon", "Silchar", "Tezpur"],
+  "Bihar": ["Bhagalpur", "Darbhanga", "Gaya", "Muzaffarpur", "Patna", "Purnia"],
   "Chandigarh": ["Chandigarh"],
+  "Chhattisgarh": ["Bhilai", "Bilaspur", "Durg", "Korba", "Raipur"],
   "Dadra and Nagar Haveli and Daman and Diu": ["Daman", "Diu", "Silvassa"],
-  "Delhi": ["New Delhi", "North Delhi", "South Delhi", "East Delhi", "West Delhi", "Dwarka"],
-  "Jammu and Kashmir": ["Srinagar", "Jammu", "Anantnag", "Baramulla"],
-  "Ladakh": ["Leh", "Kargil"],
+  "Delhi": ["Dwarka", "East Delhi", "New Delhi", "North Delhi", "South Delhi", "West Delhi"],
+  "Goa": ["Mapusa", "Margao", "Panaji", "Ponda", "Vasco da Gama"],
+  "Gujarat": ["Ahmedabad", "Bhavnagar", "Gandhinagar", "Jamnagar", "Rajkot", "Surat", "Vadodara"],
+  "Haryana": ["Ambala", "Faridabad", "Gurugram", "Hisar", "Karnal", "Panipat", "Rohtak"],
+  "Himachal Pradesh": ["Dharamshala", "Kullu", "Mandi", "Shimla", "Solan"],
+  "Jammu and Kashmir": ["Anantnag", "Baramulla", "Jammu", "Srinagar"],
+  "Jharkhand": ["Bokaro", "Dhanbad", "Hazaribagh", "Jamshedpur", "Ranchi"],
+  "Karnataka": ["Belagavi", "Bengaluru", "Davanagere", "Hubballi-Dharwad", "Kalaburagi", "Mangaluru", "Mysuru", "Shivamogga"],
+  "Kerala": ["Alappuzha", "Kannur", "Kochi", "Kollam", "Kottayam", "Kozhikode", "Palakkad", "Thiruvananthapuram", "Thrissur"],
+  "Ladakh": ["Kargil", "Leh"],
   "Lakshadweep": ["Kavaratti"],
-  "Puducherry": ["Puducherry", "Karaikal", "Mahe", "Yanam"]
+  "Madhya Pradesh": ["Bhopal", "Gwalior", "Indore", "Jabalpur", "Sagar", "Ujjain"],
+  "Maharashtra": ["Aurangabad", "Kolhapur", "Mumbai", "Nagpur", "Nashik", "Pune", "Solapur", "Thane"],
+  "Manipur": ["Bishnupur", "Imphal", "Thoubal"],
+  "Meghalaya": ["Jowai", "Shillong", "Tura"],
+  "Mizoram": ["Aizawl", "Champhai", "Lunglei"],
+  "Nagaland": ["Dimapur", "Kohima", "Mokokchung"],
+  "Odisha": ["Berhampur", "Bhubaneswar", "Cuttack", "Rourkela", "Sambalpur"],
+  "Puducherry": ["Karaikal", "Mahe", "Puducherry", "Yanam"],
+  "Punjab": ["Amritsar", "Bathinda", "Jalandhar", "Ludhiana", "Mohali", "Patiala"],
+  "Rajasthan": ["Ajmer", "Bikaner", "Jaipur", "Jodhpur", "Kota", "Udaipur"],
+  "Sikkim": ["Gangtok", "Gyalshing", "Namchi"],
+  "Tamil Nadu": [
+    "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore",
+    "Dharmapuri", "Dindigul", "Erode", "Hosur", "Kallakurichi",
+    "Kancheepuram", "Karur", "Krishnagiri", "Kumbakonam", "Madurai",
+    "Mayiladuthurai", "Nagapattinam", "Nagercoil", "Namakkal", "Nilgiris",
+    "Perambalur", "Pudukkottai", "Ramanathapuram", "Ranipet", "Salem",
+    "Sivakasi", "Tenkasi", "Thanjavur", "Theni", "Thoothukudi",
+    "Tiruchirappalli", "Tirunelveli", "Tirupattur", "Tiruppur",
+    "Tiruvallur", "Vellore", "Villupuram", "Virudhunagar"
+  ],
+  "Telangana": ["Hyderabad", "Karimnagar", "Khammam", "Nizamabad", "Secunderabad", "Warangal"],
+  "Tripura": ["Agartala", "Dharmanagar", "Udaipur"],
+  "Uttar Pradesh": ["Agra", "Aligarh", "Bareilly", "Ghaziabad", "Kanpur", "Lucknow", "Meerut", "Noida", "Prayagraj", "Varanasi"],
+  "Uttarakhand": ["Dehradun", "Haldwani", "Haridwar", "Nainital", "Rishikesh", "Roorkee"],
+  "West Bengal": ["Asansol", "Durgapur", "Howrah", "Kharagpur", "Kolkata", "Siliguri"]
 };
+
 
 const PROGRAM_COURSES = {
   UG: [
@@ -61,14 +64,6 @@ const PROGRAM_COURSES = {
   PG: [
     "M.E Computer Science & Engineering",
     "Master of Business Administration (MBA)"
-  ],
-  "Ph.D": [
-    "Computer Science and Engineering",
-    "Information Technology",
-    "Electronics and Communication Engineering",
-    "Electrical and Electronics Engineering",
-    "Mechanical Engineering",
-    "Physics"
   ]
 };
 

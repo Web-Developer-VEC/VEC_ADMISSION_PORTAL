@@ -1,10 +1,40 @@
 
 import styles from "./Login.module.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+    getMasterData,
+    getCities,
+    getCourses
+} from "../../services/registrationService";
 import { Turnstile } from "@marsidev/react-turnstile";
 import tnea from "../../assets/tnea.png";
-import { sendEmailOTP, verifyEmailOTP } from "../../services/authService";
+import {
+    sendEmailOTP,
+    verifyEmailOTP,
+    registerStudent
+} from "../../services/authService";
 export default function FormSection() {
+    const [name, setName] = useState("");
+    const [registerLoading, setRegisterLoading] = useState(false);
+    const navigate = useNavigate();
+
+    // Registration dropdown data
+    const [states, setStates] = useState([]);
+    const [cities, setCities] = useState([]);
+    const [programs, setPrograms] = useState([]);
+    const [courses, setCourses] = useState([]);
+
+    // Selected dropdown values
+    const [selectedState, setSelectedState] = useState("");
+    const [selectedCity, setSelectedCity] = useState("");
+    const [selectedProgram, setSelectedProgram] = useState("");
+    const [selectedCourse, setSelectedCourse] = useState("");
+
+    // Loading and error states
+    const [masterLoading, setMasterLoading] = useState(false);
+    const [dropdownError, setDropdownError] = useState("");
+
     const [activeTab, setActiveTab] = useState("register");
     const [loginMode, setLoginMode] = useState("password");
     const [mobile, setMobile] = useState("");
@@ -98,23 +128,145 @@ export default function FormSection() {
         setConfirmPassword("");
     };
 
-    const handleRegister = (e) => {
+
+    const handleRegister = async (e) => {
         e.preventDefault();
 
         if (!emailVerified) {
-            alert("Please verify your email first.");
+            setEmailMessage("Please verify your email first.");
             return;
         }
 
         if (!passwordsMatch) {
-            alert("Passwords do not match.");
+            setEmailMessage("Passwords do not match.");
             return;
         }
 
-        // TODO: Connect your registration API here.
-        // Send name, email, mobile, password, state, city,
-        // program, course and Turnstile token to your backend.
+        if (!mobile.trim() || mobile.length !== 10) {
+            setEmailMessage("Please enter a valid 10-digit mobile number.");
+            return;
+        }
+
+        try {
+            setRegisterLoading(true);
+            setEmailMessage("");
+
+            const studentData = {
+                name: name.trim(),
+                email: email.trim(),
+                phone: mobile,
+                state: selectedState,
+                city: selectedCity,
+                program: selectedProgram,
+                course: selectedCourse,
+                password
+            };
+
+            const data = await registerStudent(studentData);
+
+            // Registration successful
+            setEmailMessage(data.message || "Registration successful!");
+
+            // Redirect to student page
+            navigate("/student");
+
+            // Clear sensitive form fields after successful registration
+            setPassword("");
+            setConfirmPassword("");
+            setOtp("");
+            setEmailVerified(false);
+            setOtpSent(false);
+
+        } catch (error) {
+            console.error("Registration failed:", error);
+
+            setEmailMessage(
+                error.response?.data?.error ||
+                "Registration failed. Please try again."
+            );
+
+        } finally {
+            setRegisterLoading(false);
+        }
     };
+
+
+
+    const handleStateChange = async (e) => {
+        const state = e.target.value;
+
+        setSelectedState(state);
+        setSelectedCity("");
+        setCities([]);
+
+        if (!state) return;
+
+        try {
+            setDropdownError("");
+
+            const data = await getCities(state);
+            setCities(data.cities || []);
+
+        } catch (error) {
+            console.error("City loading failed:", error);
+
+            setDropdownError(
+                error.response?.data?.error || "Unable to load cities."
+            );
+        }
+    };
+
+    const handleProgramChange = async (e) => {
+        const program = e.target.value;
+
+        setSelectedProgram(program);
+        setSelectedCourse("");
+        setCourses([]);
+
+        if (!program) return;
+
+        try {
+            setDropdownError("");
+
+            const data = await getCourses(program);
+            setCourses(data.courses || []);
+
+        } catch (error) {
+            console.error("Course loading failed:", error);
+
+            setDropdownError(
+                error.response?.data?.error || "Unable to load courses."
+            );
+        }
+    };
+
+
+    useEffect(() => {
+        const loadMasterData = async () => {
+            try {
+                setMasterLoading(true);
+                setDropdownError("");
+
+                const data = await getMasterData();
+
+                setStates(data.states || []);
+                setPrograms(data.programs || []);
+
+            } catch (error) {
+                console.error("Master data loading failed:", error);
+
+                setDropdownError(
+                    error.response?.data?.error ||
+                    "Unable to load registration options."
+                );
+            } finally {
+                setMasterLoading(false);
+            }
+        };
+
+        loadMasterData();
+    }, []);
+
 
     return (
         <section className={styles.section}>
@@ -165,6 +317,8 @@ export default function FormSection() {
                             <input
                                 type="text"
                                 placeholder="Enter Name *"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
                                 required
                             />
 
@@ -279,28 +433,88 @@ export default function FormSection() {
                                     }
                                     maxLength={10}
                                     placeholder="Enter Mobile Number"
+                                    required
                                 />
                             </div>
 
+
+                            {/* STATE AND CITY */}
                             <div className={styles.grid}>
-                                <select required>
-                                    <option value="">Select State *</option>
+                                <select
+                                    value={selectedState}
+                                    onChange={handleStateChange}
+                                    required
+                                    disabled={masterLoading}
+                                >
+                                    <option value="">
+                                        {masterLoading ? "Loading states..." : "Select State *"}
+                                    </option>
+
+                                    {states.map((state) => (
+                                        <option key={state} value={state}>
+                                            {state}
+                                        </option>
+                                    ))}
                                 </select>
 
-                                <select required>
+                                <select
+                                    value={selectedCity}
+                                    onChange={(e) => setSelectedCity(e.target.value)}
+                                    required
+                                    disabled={!selectedState || cities.length === 0}
+                                >
                                     <option value="">Select City *</option>
+
+                                    {cities.map((city) => (
+                                        <option key={city} value={city}>
+                                            {city}
+                                        </option>
+                                    ))}
                                 </select>
                             </div>
 
+                            {/* PROGRAM AND COURSE */}
                             <div className={styles.grid}>
-                                <select required>
+                                <select
+                                    value={selectedProgram}
+                                    onChange={handleProgramChange}
+                                    required
+                                    disabled={masterLoading}
+                                >
                                     <option value="">Select Program *</option>
+
+                                    {programs.map((program) => (
+                                        <option key={program} value={program}>
+                                            {program === "UG"
+                                                ? "Undergraduate (UG)"
+                                                : program === "PG"
+                                                    ? "Postgraduate (PG)"
+                                                    : program}
+                                        </option>
+                                    ))}
                                 </select>
 
-                                <select required>
+                                <select
+                                    value={selectedCourse}
+                                    onChange={(e) => setSelectedCourse(e.target.value)}
+                                    required
+                                    disabled={!selectedProgram || courses.length === 0}
+                                >
                                     <option value="">Select Course *</option>
+
+                                    {courses.map((course) => (
+                                        <option key={course} value={course}>
+                                            {course}
+                                        </option>
+                                    ))}
                                 </select>
                             </div>
+
+                            {dropdownError && (
+                                <p className={styles.emailMessage}>
+                                    {dropdownError}
+                                </p>
+                            )}
 
                             <div className={styles.captcha}>
                                 <Turnstile siteKey="0x4AAAAAACpwC8jw4RBLF4Ei" />
@@ -317,9 +531,13 @@ export default function FormSection() {
                             <button
                                 type="submit"
                                 className={styles.applyBtn}
-                                disabled={!emailVerified || !passwordsMatch}
+                                disabled={
+                                    !emailVerified ||
+                                    !passwordsMatch ||
+                                    registerLoading
+                                }
                             >
-                                REGISTER
+                                {registerLoading ? "REGISTERING..." : "REGISTER"}
                             </button>
                         </form>
                     )}
