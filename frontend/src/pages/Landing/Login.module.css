@@ -383,3 +383,91 @@ grid-template-columns:1fr;
     width:100%;
 }
 }
+/* EMAIL VERIFICATION */
+
+.emailRow,
+.otpRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.emailRow input,
+.otpRow input {
+    flex: 1;
+    min-width: 0;
+}
+
+.verifyBtn {
+    background: #800000;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0 16px;
+    height: 48px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.3s;
+}
+
+.verifyBtn:hover {
+    background: #FDCC03;
+    color: #000;
+}
+
+.verifyBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.verifiedBadge {
+    color: #16803c;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.emailMessage {
+    font-size: 12px !important;
+    margin: 0 !important;
+    text-align: left;
+    color: #800000;
+}
+
+.passwordSuccess,
+.passwordError {
+    font-size: 12px !important;
+    margin: -8px 0 0 !important;
+    text-align: left;
+}
+
+.passwordSuccess {
+    color: #16803c;
+}
+
+.passwordError {
+    color: #dc2626;
+}
+
+/* LOGIN OPTIONS */
+
+.loginOptions {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.loginOptions span {
+    cursor: pointer;
+}
+
+/* REGISTER BUTTON DISABLED */
+
+.applyBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
