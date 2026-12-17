@@ -20,37 +20,66 @@ export default function Navbar({
     setLoaded(true);
   }, []);
 
-  return (
-    <nav className={styles.navbar}>
 
-      {/* LEFT SECTION */}
-      <div className={styles.leftSection}>
 
-        <div className={styles.logoBox}>
-          <img src={logo} className={styles.logo} alt="college logo"/>
+return (
+  <nav className={`${styles.navbar} ${styles.landingNavbar}`}>
 
-          <div className={styles.collegeText}>
-            <h1 style={{fontFamily:"Times New Roman,serif"}}>{collegeName}</h1>
-            <p style={{fontFamily:"Times New Roman,serif"}}>{collegeFull}</p>
-            <p style={{ fontFamily: '"Times New Roman", serif', fontStyle: "italic",fontSize:"9px",color:"grey"}}>{tagline}</p>
-            <p style={{ fontFamily: '"Times New Roman", serif', fontStyle: "italic",fontSize:"8px", color:"grey" }}>{subtitle}</p>
-          </div>
+    {/* LEFT SECTION: COLLEGE BRANDING + ACCREDITATION */}
+    <div className={styles.leftSection}>
+
+      <div className={styles.logoBox}>
+        <img
+          src={logo}
+          className={styles.logo}
+          alt="college logo"
+        />
+
+        <div className={styles.collegeText}>
+          <h1 style={{ fontFamily: "Times New Roman,serif" }}>
+            {collegeName}
+          </h1>
+
+          <p style={{ fontFamily: "Times New Roman,serif" }}>
+            {collegeFull}
+          </p>
+
+          <p style={{
+            fontFamily: '"Times New Roman", serif',
+            fontStyle: "italic",
+            fontSize: "7px",
+            color: "grey"
+          }}>
+            {tagline}
+          </p>
+
+          <p style={{
+            fontFamily: '"Times New Roman", serif',
+            fontStyle: "italic",
+            fontSize: "7px",
+            color: "grey"
+          }}>
+            {subtitle}
+          </p>
         </div>
-
-        {/* Dynamic Images */}
-        <div className={styles.extraImages}>
-          {extraImages.map((img, index) => (
-            <img key={index} src={img} alt="certificate"/>
-          ))}
-        </div>
-
       </div>
 
-      {/* CENTER TITLE */}
-      <div className={styles.centerTitle}>
-        {loaded && title}
+      {/* ACCREDITATION IMAGES */}
+      <div className={styles.extraImages}>
+        {extraImages.map((img, index) => (
+          <img key={index} src={img} alt="certificate" />
+        ))}
       </div>
 
-    </nav>
-  );
+    </div>
+
+    {/* CENTER TITLE - OUTSIDE LEFT SECTION */}
+    <div className={styles.centerTitle}>
+      {loaded && title}
+    </div>
+
+  </nav>
+);
+
+
 }
