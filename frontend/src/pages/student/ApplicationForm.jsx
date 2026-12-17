@@ -1,6 +1,7 @@
-
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
 import styles from "./ApplicationForm.module.css";
 
 const API_URL = "http://localhost:5000/api/application/save";
@@ -135,9 +136,8 @@ const pgCourseOptions = [
 function FieldShell({ label, name, required, error, wide, children }) {
   return (
     <div
-      className={`${styles.field} ${wide ? styles.full : ""} ${
-        error ? styles.hasError : ""
-      }`}
+      className={`${styles.field} ${wide ? styles.full : ""} ${error ? styles.hasError : ""
+        }`}
     >
       <label htmlFor={name} className={styles.label}>
         {label}
@@ -280,6 +280,7 @@ function UploadField({ label, name, file, onChange, required = false }) {
 
 function App() {
   const [step, setStep] = useState(0);
+  const navigate = useNavigate();
   const [data, setData] = useState(initialData);
   const [files, setFiles] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -297,9 +298,16 @@ function App() {
   const update = (e) => {
     const { name, value, type, checked } = e.target;
 
+    let updatedValue = type === "checkbox" ? checked : value;
+
+    // Mobile number validation
+    if (name === "mobile") {
+      updatedValue = value.replace(/\D/g, "").slice(0, 10);
+    }
+
     setData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: updatedValue,
     }));
 
     setErrors((prev) => ({
@@ -338,6 +346,10 @@ function App() {
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)
       ) {
         newErrors.email = "Enter a valid email address";
+      }
+
+      if (data.mobile && !/^[6-9]\d{9}$/.test(data.mobile)) {
+        newErrors.mobile = "Enter a valid 10-digit mobile number";
       }
     }
 
@@ -380,7 +392,7 @@ function App() {
         step === 0
           ? ["firstName", "email", "mobile", "gender", "dob"]
           : step === 1
-          ? [
+            ? [
               "tenthSchool",
               "tenthBoard",
               "tenthYear",
@@ -392,9 +404,9 @@ function App() {
                 ? ["diplomaInstitute"]
                 : []),
             ]
-          : step === 2
-          ? ["preference1"]
-          : [];
+            : step === 2
+              ? ["preference1"]
+              : [];
 
       const targetField = requiredFields.find((field) => {
         if (!String(data[field] || "").trim()) return true;
@@ -479,14 +491,14 @@ function App() {
     const permanentAddress = data.sameAddress
       ? { ...correspondenceAddress }
       : {
-          country: data.permanentCountry,
-          state: data.permanentState,
-          district: data.permanentDistrict,
-          city: data.permanentCity,
-          address1: data.permanentAddress1,
-          address2: data.permanentAddress2,
-          pincode: data.permanentPincode,
-        };
+        country: data.permanentCountry,
+        state: data.permanentState,
+        district: data.permanentDistrict,
+        city: data.permanentCity,
+        address1: data.permanentAddress1,
+        address2: data.permanentAddress2,
+        pincode: data.permanentPincode,
+      };
 
     const applicantFullName = [
       data.title,
@@ -650,7 +662,13 @@ function App() {
     if (isSubmitting) return;
 
     if (!data.declaration) {
-      alert("Please accept the declaration.");
+      Swal.fire({
+        icon: "warning",
+        title: "Declaration Required",
+        text: "Please accept the declaration before submitting.",
+        confirmButtonText: "Okay",
+        confirmButtonColor: "#861F32",
+      });
       return;
     }
 
@@ -686,7 +704,13 @@ function App() {
     );
 
     if (missingDocument) {
-      alert(`Please upload ${missingDocument[1]}.`);
+      Swal.fire({
+        icon: "warning",
+        title: "Document Required!",
+        text: `Please upload ${missingDocument[1]}.`,
+        confirmButtonText: "Okay",
+        confirmButtonColor: "#861F32",
+      });
       return;
     }
 
@@ -744,11 +768,18 @@ function App() {
 
       console.log("Backend response:", response.data);
 
-      alert(
-        response.data?.message ||
-          "Application submitted successfully!"
-      );
-
+      Swal.fire({
+        icon: "success",
+        title: "Application Submitted!",
+        text: response.data?.message ||
+          "Application submitted successfully!",
+        confirmButtonText: "Done",
+        confirmButtonColor: "#861F32",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          navigate("/student");
+        }
+      });
     } catch (error) {
       console.error("Application submission error:", error);
 
@@ -763,19 +794,23 @@ function App() {
         error.message ||
         "Something went wrong while submitting your application.";
 
-      alert(`Submission failed: ${errorMessage}`);
+      Swal.fire({
+        icon: "error",
+        title: "Submission Failed!",
+        text: `Submission failed: ${errorMessage}`,
+        confirmButtonText: "Try Again",
+        confirmButtonColor: "#861F32",
+      });
 
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const progress = ((step + 1) / steps.length) * 100;
-
   return (
     <div
       className={`${styles.page} min-h-screen`}
-      style={{ paddingTop: "96px" }}
+      style={{ paddingTop: "130px" }}
     >
       <main
         style={{
@@ -787,7 +822,7 @@ function App() {
         }}
       >
         <div style={{ marginBottom: "14px" }}>
-          <h2 className="text-lg font-semibold text-[#A51C30] sm:text-xl">
+          <h2 className={styles.applicationTitle}>
             Application Form
           </h2>
 
@@ -795,7 +830,7 @@ function App() {
             className="text-[11px] text-gray-600 sm:text-xs"
             style={{ marginTop: "4px" }}
           >
-            Complete all the required details to submit your application.
+            {/* Complete all the required details to submit your application. */}
           </p>
         </div>
 
@@ -812,13 +847,12 @@ function App() {
               >
                 <div className="flex items-center gap-1.5">
                   <div
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                      index < step
-                        ? "bg-[#E5B900] text-[#A51C30]"
-                        : index === step
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${index < step
+                      ? "bg-[#E5B900] text-[#A51C30]"
+                      : index === step
                         ? "bg-[#A51C30] text-white ring-2 ring-[#E5B900]/40"
                         : "bg-[#E5B900]/20 text-[#A51C30]"
-                    }`}
+                      }`}
                   >
                     {index < step ? "✓" : index + 1}
                   </div>
@@ -832,24 +866,25 @@ function App() {
                       {index < step
                         ? "Completed"
                         : index === step
-                        ? "Current Stage"
-                        : "Pending"}
+                          ? "Current Stage"
+                          : "Pending"}
                     </p>
                   </div>
                 </div>
 
                 {index !== steps.length - 1 && (
                   <div
-                    className={`h-px min-w-3 flex-1 ${
-                      index < step
-                        ? "bg-[#E5B900]"
-                        : "bg-[#E5B900]/40"
-                    }`}
+                    className="h-[3px] min-w-3 flex-1 overflow-hidden rounded-full bg-[#E5B900]/25"
                     style={{
                       marginLeft: "8px",
                       marginRight: "8px",
                     }}
-                  />
+                  >
+                    <div
+                      className="h-full rounded-full bg-[#A51C30] transition-all duration-500"
+                      style={{ width: index < step ? "100%" : "0%" }}
+                    />
+                  </div>
                 )}
               </div>
             ))}
@@ -859,16 +894,6 @@ function App() {
             <p className="text-[11px] font-semibold text-[#A51C30]">
               Step {step + 1} of 4: {steps[step]}
             </p>
-          </div>
-
-          <div
-            className="h-1 overflow-hidden rounded-full bg-[#E5B900]/25"
-            style={{ marginTop: "8px" }}
-          >
-            <div
-              className="h-full rounded-full bg-[#A51C30] transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
           </div>
         </div>
 
@@ -1227,14 +1252,14 @@ function App() {
                         sameAddress: checked,
                         ...(checked
                           ? {
-                              permanentCountry: prev.country,
-                              permanentState: prev.state,
-                              permanentDistrict: prev.district,
-                              permanentCity: prev.city,
-                              permanentAddress1: prev.address1,
-                              permanentAddress2: prev.address2,
-                              permanentPincode: prev.pincode,
-                            }
+                            permanentCountry: prev.country,
+                            permanentState: prev.state,
+                            permanentDistrict: prev.district,
+                            permanentCity: prev.city,
+                            permanentAddress1: prev.address1,
+                            permanentAddress2: prev.address2,
+                            permanentPincode: prev.pincode,
+                          }
                           : {}),
                       }));
                     }}
