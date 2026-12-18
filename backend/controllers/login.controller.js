@@ -4,20 +4,58 @@ const { mongoose } = require("../config/db");
 const { sendEmailOtp, sendSmsOtp } = require("../config/aws");
 
 const JWT_SECRET = process.env.JWT_SECRET || "vec_admission_secret_key";
+const VALID_ROLES = ["lead", "admin"];
 
-const findUser = async (collection, { email, phone }) => {
-  if (email) {
-    return await collection.findOne({ email: email.toString().toLowerCase().trim() });
-  }
-  if (phone) {
-    return await collection.findOne({ phone: phone.toString().trim() });
-  }
-  return null;
+const resolveLoginInput = (body = {}) => {
+  const rawValue =
+    body.email ||
+    body.phone ||
+    body.mobile ||
+    body.phoneNumber ||
+    body.identifier ||
+    body.emailOrPhone ||
+    body.username;
+
+  if (!rawValue) return null;
+
+  const clean = rawValue.toString().trim();
+  if (!clean) return null;
+
+  return clean.includes("@")
+    ? { type: "email", value: clean.toLowerCase() }
+    : { type: "phone", value: clean };
 };
 
-const generateToken = (user) => {
+const findUser = async (collection, loginInput) => {
+  if (!loginInput) return null;
+  return loginInput.type === "email"
+    ? await collection.findOne({ email: loginInput.value })
+    : await collection.findOne({ phone: loginInput.value });
+};
+
+const checkRequestedRole = (requestedRole, user) => {
+  const userRole = (user.role || "lead").toLowerCase();
+  if (!requestedRole) return { ok: true, userRole };
+
+  const normalizedRequested = requestedRole.toString().toLowerCase().trim();
+  if (!VALID_ROLES.includes(normalizedRequested)) {
+    return { ok: false, status: 400, error: "Invalid role. Allowed roles: lead, admin" };
+  }
+
+  if (normalizedRequested !== userRole) {
+    return {
+      ok: false,
+      status: 403,
+      error: `Access denied. This account is registered as ${userRole}.`,
+    };
+  }
+
+  return { ok: true, userRole };
+};
+
+const generateToken = (user, role) => {
   return jwt.sign(
-    { id: user._id, email: user.email, phone: user.phone },
+    { id: user._id, email: user.email, phone: user.phone, role },
     JWT_SECRET,
     { expiresIn: "1d" }
   );
@@ -25,43 +63,50 @@ const generateToken = (user) => {
 
 const loginWithPassword = async (req, res) => {
   try {
-    const { email, phone, password } = req.body;
-    const loginId = email || phone;
+    const loginInput = resolveLoginInput(req.body);
+    const { password, role } = req.body;
 
-    if (!loginId || !password) {
+    if (!loginInput || !password) {
       console.error("[ERROR] Password login: Email/phone and password required");
       return res.status(400).json({ error: "Email or phone and password are required" });
     }
 
     const collection = mongoose.connection.collection("Users");
-    const user = await findUser(collection, { email, phone });
+    const user = await findUser(collection, loginInput);
 
     if (!user) {
-      console.error("[ERROR] Login failed: User not found ->", loginId);
-      return res.status(404).json({ error: "User not found" });
+      console.error("[ERROR] Login failed: User not found ->", loginInput.value);
+      return res.status(404).json({ error: "User not found. Please register first." });
+    }
+
+    const roleCheck = checkRequestedRole(role, user);
+    if (!roleCheck.ok) {
+      console.error("[ERROR] Login role mismatch ->", loginInput.value);
+      return res.status(roleCheck.status).json({ error: roleCheck.error });
     }
 
     if (!user.password) {
-      console.error("[ERROR] Login failed: Password not set ->", loginId);
+      console.error("[ERROR] Login failed: Password not set ->", loginInput.value);
       return res.status(400).json({
         error: "Password not set for this account. Please log in with OTP.",
       });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await bcrypt.compare(password.toString(), user.password);
     if (!isMatch) {
-      console.error("[ERROR] Login failed: Invalid password ->", loginId);
+      console.error("[ERROR] Login failed: Invalid password ->", loginInput.value);
       return res.status(401).json({ error: "Invalid password" });
     }
 
-    const token = generateToken(user);
+    const token = generateToken(user, roleCheck.userRole);
     const { password: _, otp, otpExpiresAt, ...userData } = user;
 
-    console.log("[SUCCESS] Password login successful:", user.email);
+    console.log(`[SUCCESS] Password login (${roleCheck.userRole}):`, user.email);
     return res.json({
       message: "Login successful",
       token,
-      user: userData,
+      role: roleCheck.userRole,
+      user: { ...userData, role: roleCheck.userRole },
     });
   } catch (error) {
     console.error("[ERROR] Password login error:", error.message);
@@ -71,20 +116,26 @@ const loginWithPassword = async (req, res) => {
 
 const sendOtp = async (req, res) => {
   try {
-    const { email, phone } = req.body;
-    const loginId = email || phone;
+    const loginInput = resolveLoginInput(req.body);
+    const { role } = req.body;
 
-    if (!loginId) {
+    if (!loginInput) {
       console.error("[ERROR] Send OTP: Email or phone is required");
       return res.status(400).json({ error: "Email or phone is required" });
     }
 
     const collection = mongoose.connection.collection("Users");
-    const user = await findUser(collection, { email, phone });
+    const user = await findUser(collection, loginInput);
 
     if (!user) {
-      console.error("[ERROR] Send OTP: User not found ->", loginId);
-      return res.status(404).json({ error: "User not found" });
+      console.error("[ERROR] Send OTP: User not found ->", loginInput.value);
+      return res.status(404).json({ error: "User not found. Please register first." });
+    }
+
+    const roleCheck = checkRequestedRole(role, user);
+    if (!roleCheck.ok) {
+      console.error("[ERROR] Send OTP role mismatch ->", loginInput.value);
+      return res.status(roleCheck.status).json({ error: roleCheck.error });
     }
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
@@ -95,16 +146,17 @@ const sendOtp = async (req, res) => {
       { $set: { otp, otpExpiresAt } }
     );
 
-    console.log(`[INFO] Sending login OTP to ${loginId}`);
-    if (email) {
+    console.log(`[INFO] Sending login OTP to ${loginInput.value}`);
+    if (loginInput.type === "email") {
       await sendEmailOtp(user.email, otp);
     } else {
       await sendSmsOtp(user.phone, otp);
     }
 
-    console.log(`[SUCCESS] Login OTP sent to ${loginId}`);
+    console.log(`[SUCCESS] Login OTP sent to ${loginInput.value}`);
     return res.json({
-      message: `OTP sent successfully to your ${email ? "email" : "phone"}`,
+      message: `OTP sent successfully to your ${loginInput.type}`,
+      role: roleCheck.userRole,
     });
   } catch (error) {
     console.error("[ERROR] Failed to send login OTP:", error.message);
@@ -114,34 +166,40 @@ const sendOtp = async (req, res) => {
 
 const verifyOtpLogin = async (req, res) => {
   try {
-    const { email, phone, otp } = req.body;
-    const loginId = email || phone;
+    const loginInput = resolveLoginInput(req.body);
+    const { otp, role } = req.body;
 
-    if (!loginId || !otp) {
+    if (!loginInput || !otp) {
       console.error("[ERROR] Verify OTP: Email/phone and OTP required");
       return res.status(400).json({ error: "Email or phone and OTP are required" });
     }
 
     const collection = mongoose.connection.collection("Users");
-    const user = await findUser(collection, { email, phone });
+    const user = await findUser(collection, loginInput);
 
     if (!user) {
-      console.error("[ERROR] Verify OTP: User not found ->", loginId);
-      return res.status(404).json({ error: "User not found" });
+      console.error("[ERROR] Verify OTP: User not found ->", loginInput.value);
+      return res.status(404).json({ error: "User not found. Please register first." });
+    }
+
+    const roleCheck = checkRequestedRole(role, user);
+    if (!roleCheck.ok) {
+      console.error("[ERROR] Verify OTP role mismatch ->", loginInput.value);
+      return res.status(roleCheck.status).json({ error: roleCheck.error });
     }
 
     if (!user.otp || !user.otpExpiresAt) {
-      console.error("[ERROR] No OTP requested for:", loginId);
+      console.error("[ERROR] No OTP requested for:", loginInput.value);
       return res.status(400).json({ error: "No OTP requested. Please request an OTP first." });
     }
 
     if (new Date() > new Date(user.otpExpiresAt)) {
-      console.error("[ERROR] Login OTP expired for:", loginId);
+      console.error("[ERROR] Login OTP expired for:", loginInput.value);
       return res.status(400).json({ error: "OTP expired. Please request a new one." });
     }
 
     if (user.otp !== otp.toString().trim()) {
-      console.error("[ERROR] Invalid login OTP for:", loginId);
+      console.error("[ERROR] Invalid login OTP for:", loginInput.value);
       return res.status(401).json({ error: "Invalid OTP" });
     }
 
@@ -150,14 +208,15 @@ const verifyOtpLogin = async (req, res) => {
       { $unset: { otp: "", otpExpiresAt: "" } }
     );
 
-    const token = generateToken(user);
+    const token = generateToken(user, roleCheck.userRole);
     const { password, otp: _, otpExpiresAt, ...userData } = user;
 
-    console.log("[SUCCESS] OTP login successful:", user.email);
+    console.log(`[SUCCESS] OTP login (${roleCheck.userRole}):`, user.email);
     return res.json({
       message: "OTP login successful",
       token,
-      user: userData,
+      role: roleCheck.userRole,
+      user: { ...userData, role: roleCheck.userRole },
     });
   } catch (error) {
     console.error("[ERROR] OTP login verification failed:", error.message);
