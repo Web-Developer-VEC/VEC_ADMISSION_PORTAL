@@ -13,4 +13,4 @@ router.use('/student', register);
 router.use('/login', loginRoutes);
 router.use('/pagedata',registerpageRoutes );
 
-module.exports = router;
+ 
