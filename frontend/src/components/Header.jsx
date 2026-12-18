@@ -60,8 +60,7 @@ export default function Header({
   };
 
   return (
-    <nav className={styles.navbar}>
-
+    <nav className={`${styles.navbar} ${styles.headerNavbar}`}>
       {/* LEFT SECTION */}
       <div className={styles.leftSection}>
         <div className={styles.logoBox}>

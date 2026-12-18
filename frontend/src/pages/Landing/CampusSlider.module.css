@@ -1,0 +1,124 @@
+/* Square stage with a transparent background */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: transparent;
+  border-radius: 20px;
+  container-type: inline-size;
+  outline: none;
+}
+
+/* Nudge the slider a little to the right on larger screens */
+@media (min-width: 1000px) {
+  .stage {
+    transform: translateX(28px);
+  }
+}
+
+.stage:focus-visible {
+  outline: 2px solid #7a1c27;
+  outline-offset: 3px;
+}
+
+.card {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 4.2cqw;
+  transition:
+    left 0.8s cubic-bezier(0.65, 0, 0.25, 1),
+    top 0.8s cubic-bezier(0.65, 0, 0.25, 1),
+    width 0.8s cubic-bezier(0.65, 0, 0.25, 1),
+    height 0.8s cubic-bezier(0.65, 0, 0.25, 1),
+    opacity 0.6s ease;
+  will-change: left, top, width, height;
+}
+
+/* Focused card */
+.card[data-pos="center"] {
+  left: 14%;
+  top: 14%;
+  width: 72%;
+  height: 72%;
+  opacity: 1;
+  z-index: 3;
+}
+
+/* Sliver of the next photo (right, upper half) */
+.card[data-pos="next"] {
+  left: 93%;
+  top: 12%;
+  width: 8%;
+  height: 36%;
+  opacity: 1;
+  z-index: 2;
+  cursor: pointer;
+}
+
+/* Sliver of the previous photo (left, lower half) */
+.card[data-pos="prev"] {
+  left: -1%;
+  top: 52%;
+  width: 8%;
+  height: 36%;
+  opacity: 1;
+  z-index: 2;
+  cursor: pointer;
+}
+
+/* Waiting off screen */
+.card[data-pos="farnext"] {
+  left: 102%;
+  top: 12%;
+  width: 8%;
+  height: 36%;
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.card[data-pos="farprev"] {
+  left: -10%;
+  top: 52%;
+  width: 8%;
+  height: 36%;
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/*
+  Image fills the card. ".stage .card .cardImg" is deliberately specific so
+  it beats any "img { ... }" rule from the About section or a global reset.
+*/
+.stage .card .cardImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: cover;
+  object-position: 50% 50%;
+  transition: object-position 0.8s cubic-bezier(0.65, 0, 0.25, 1);
+  user-select: none;
+}
+
+.card[data-pos="next"] .cardImg,
+.card[data-pos="farnext"] .cardImg {
+  object-position: 0% 50%;
+}
+
+.card[data-pos="prev"] .cardImg,
+.card[data-pos="farprev"] .cardImg {
+  object-position: 100% 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .stage .card .cardImg {
+    transition-duration: 0.01ms;
+  }
+}
