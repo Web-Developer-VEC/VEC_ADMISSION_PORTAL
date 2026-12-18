@@ -8,8 +8,13 @@ const {
 } = require("../../controllers/lead_controller/query.controller");
 
 router.post("/create", createQuery);
-router.post("/reply/id", replyQuery);
-router.get("/all_query", getAllQueries);
-router.get("/id", getSingleQuery);
+router.post("/", createQuery);
+router.post("/reply", replyQuery);
+router.post("/reply/:id", replyQuery);
+router.put("/reply/:id", replyQuery);
+router.post("/:id/reply", replyQuery);
+router.put("/:id/reply", replyQuery);
+router.get("/", getAllQueries);
+router.get("/:id", getSingleQuery);
 
 module.exports = router;

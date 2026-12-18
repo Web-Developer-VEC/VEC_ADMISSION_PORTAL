@@ -35,14 +35,12 @@ const generateUniqueQueryId = async () => {
 
 const buildQueryFilter = (id) => {
   const cleanId = id.toString().trim();
-  if (mongoose.Types.ObjectId.isValid(cleanId)) {
-    return {
-      $or: [
-        { _id: new mongoose.Types.ObjectId(cleanId) },
-        { queryId: cleanId.toUpperCase() },
-      ],
-    };
+  const isHexObjectId = /^[a-fA-F0-9]{24}$/.test(cleanId);
+
+  if (isHexObjectId) {
+    return { _id: new mongoose.Types.ObjectId(cleanId) };
   }
+
   return { queryId: cleanId.toUpperCase() };
 };
 
@@ -109,8 +107,13 @@ const createQuery = async (req, res) => {
 const replyQuery = async (req, res) => {
   try {
     const db = getDb();
-    const id = req.params.id || req.body.id || req.body.queryId;
-    const replyMessage = req.body.reply || req.body.message;
+    const id = req.params.id || req.body.id || req.body._id || req.body.queryId;
+    const replyMessage =
+      req.body.reply ||
+      req.body.message ||
+      req.body.replyMessage ||
+      req.body.text ||
+      req.body.response;
     const senderRole = (req.body.senderRole || req.body.role || req.user?.role || "admin")
       .toString()
       .toLowerCase()
@@ -137,8 +140,14 @@ const replyQuery = async (req, res) => {
 
     const queriesCollection = db.collection("Queries");
     const filter = buildQueryFilter(id);
-    const now = new Date();
+    const existingQuery = await queriesCollection.findOne(filter);
 
+    if (!existingQuery) {
+      console.error("[ERROR] Reply query: Query not found ->", id);
+      return res.status(404).json({ error: "Query not found" });
+    }
+
+    const now = new Date();
     const replyEntry = {
       senderRole,
       senderName,
@@ -148,22 +157,27 @@ const replyQuery = async (req, res) => {
     };
 
     const nextStatus = requestedStatus || (senderRole === "admin" ? "Answered" : "Open");
+    const updatedReplies = Array.isArray(existingQuery.replies)
+      ? [...existingQuery.replies, replyEntry]
+      : [replyEntry];
 
-    const result = await queriesCollection.findOneAndUpdate(
-      filter,
+    await queriesCollection.updateOne(
+      { _id: existingQuery._id },
       {
-        $push: { replies: replyEntry },
-        $set: { status: nextStatus, updatedAt: now },
-      },
-      { returnDocument: "after" }
+        $set: {
+          replies: updatedReplies,
+          status: nextStatus,
+          updatedAt: now,
+        },
+      }
     );
 
-    const updatedQuery = result?.value ?? result;
-
-    if (!updatedQuery) {
-      console.error("[ERROR] Reply query: Query not found ->", id);
-      return res.status(404).json({ error: "Query not found" });
-    }
+    const updatedQuery = {
+      ...existingQuery,
+      replies: updatedReplies,
+      status: nextStatus,
+      updatedAt: now,
+    };
 
     console.log(`[SUCCESS] Reply added to ${updatedQuery.queryId} (${nextStatus})`);
     return res.json({
