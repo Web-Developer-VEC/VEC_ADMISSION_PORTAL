@@ -8,9 +8,12 @@ const ADMISSION_CATEGORIES = [
   "Fees Details",
   "Form Correction",
 ];
-const GENERAL_CATEGORIES = ["Hostel", "Infrastructure", "Other General Queries"];
+const GENERAL_CATEGORIES = [
+  "Hostel",
+  "Infrastructure",
+  "Other General Queries",
+];
 const MAX_SIZE = 5 * 1024 * 1024;
-
 const MAX_CHARS = 500;
 
 /*
@@ -53,7 +56,6 @@ function QueryPopup({ onClose, onSubmit, onMyQueries }) {
   const [category, setCategory] = useState("");
   const fileInput = useRef(null);
   const nameInput = useRef(null);
-
 
   useEffect(() => {
     nameInput.current?.focus();
@@ -127,10 +129,17 @@ function QueryPopup({ onClose, onSubmit, onMyQueries }) {
               </p>
               <h3
                 id="sp-title"
-                className="flex items-center gap-3 text-[28px] font-semibold tracking-[-0.7px] text-[#7a1c27]"
+                className="text-[28px] font-semibold tracking-[-0.7px] text-[#7a1c27]"
               >
-                Submit a query
-                <Send size={26} aria-hidden="true" />
+                <span className="relative top-[4px]">Submit a</span>{" "}
+                <span className="whitespace-nowrap">
+                  <span className="relative top-[4px]">query</span>
+                  <Send
+                    size={26}
+                    className="inline-block align-middle !ml-3"
+                    aria-hidden="true"
+                  />
+                </span>
               </h3>
             </div>
             <button
@@ -289,9 +298,7 @@ function QueryPopup({ onClose, onSubmit, onMyQueries }) {
           {note.text && (
             <p
               className={`!px-[14px] !py-3 rounded-md text-[13px] leading-[1.55] ${
-                note.error
-                  ? "bg-[#f8e4e6] text-[#5c121b]"
-                  : "bg-[#fdf0c8]"
+                note.error ? "bg-[#f8e4e6] text-[#5c121b]" : "bg-[#fdf0c8]"
               }`}
               role={note.error ? "alert" : "status"}
             >
