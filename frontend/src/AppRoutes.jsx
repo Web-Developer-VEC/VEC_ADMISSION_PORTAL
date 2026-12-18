@@ -4,9 +4,9 @@ import LandingPage from "./pages/Landing/Landing";
 import AdminDashboard from "./pages/admin/Admindashboard";
 import StudentDashboard from "./pages/student/studentdashboard";
 import History from "./pages/student/History";
-import QueryCard from "./pages/student/querycard"
 import MyQueries from "./pages/student/MyQueries";
 import ApplicationForm from "./pages/student/ApplicationForm";
+import StudentProfile from "./pages/student/StudentProfile";
 
 const AppRoutes = () => {
   return (
@@ -17,13 +17,13 @@ const AppRoutes = () => {
 
       <Route path="/student" element={<StudentDashboard />} />
 
+      <Route path="/student/profile" element={<StudentProfile />} />
+
       <Route path="/student/history" element={<History />} />
       
-      <Route path="/student/querycard" element={<QueryCard/>}/>
-
       <Route path="/student/myqueries" element={<MyQueries/>}/>
 
-      <Route path="/application" element={<ApplicationForm />} />
+      <Route path="/student/application" element={<ApplicationForm />} />
     </Routes>
   );
 };

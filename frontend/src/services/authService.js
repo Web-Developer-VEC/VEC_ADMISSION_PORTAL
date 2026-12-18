@@ -19,3 +19,12 @@ export const verifyEmailOTP = async (email, otp) => {
 
     return response.data;
 };
+
+export const registerStudent = async (studentData) => {
+  const response = await api.post(
+    "/api/student/register",
+    studentData
+  );
+
+  return response.data;
+};
