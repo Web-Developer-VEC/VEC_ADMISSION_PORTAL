@@ -3,7 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import LandingPage from "./pages/Landing/Landing";
 import AdminDashboard from "./pages/admin/Admindashboard";
 import StudentDashboard from "./pages/student/studentdashboard";
-import Communication from "./pages/student/Communication";
+import History from "./pages/student/history";
 import QueryCard from "./pages/student/querycard";
 import MyQueries from "./pages/student/MyQueries";
 
