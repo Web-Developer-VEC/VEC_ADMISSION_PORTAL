@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import styles from "./AboutSection.module.css";
+import CampusSlider from "./CampusSlider";
 
 function AboutSection({
   tagline,
@@ -7,21 +7,8 @@ function AboutSection({
   subtitle,
   description1,
   description2,
-  image
+  images = []
 }) {
-
-  const [visible, setVisible] = useState(false);
-
-  /* Example hook for animation or loading */
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setVisible(true);
-    }, 200);
-
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <section className={styles.aboutSection}>
 
@@ -42,7 +29,7 @@ function AboutSection({
         </div>
 
         <div className={styles.aboutImage}>
-          {visible && <img src={image} alt="About College" />}
+          <CampusSlider images={images} altPrefix={title} />
         </div>
 
       </div>

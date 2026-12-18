@@ -1,4 +1,3 @@
-
 import Navbar from "./Navbar";
 import FormSection from "./Login";
 import AboutSection from "./AboutSection";
@@ -15,11 +14,21 @@ import {
 } from "lucide-react";
 
 import { instruction } from "../../assets";
-import { logo, tnea, NAAC, NBA, ISO, IQ,aboutvec} from "../../assets";
+import { logo, tnea, NAAC, NBA, ISO, IQ } from "../../assets";
+import {
+  campus1,
+  campus2,
+  campus3,
+  campus4,
+  campus5,
+  campus6
+} from "../../assets";
 
 function Landing() {
 
   const extraImages = [NAAC, NBA, ISO, IQ];
+
+  const campusImages = [campus1, campus2, campus3, campus4, campus5, campus6];
 
   const programs = [
     "B.Tech",
@@ -106,7 +115,7 @@ const instructionSteps = [
         subtitle="An Autonomous Institution"
         description1="The Velammal Educational Trust is a registered non-minority service organization established in the year 1986 by Thiru. M.V. Muthuramalingam. The trust inculcates among the youth a sense of discipline which is important to mold them into knowledgeable and skilled citizens. The watchwords of the Trust are Dedication, Determination, and Distinction."
         description2="Velammal Engineering College was established in 1995 to impart quality higher education. It is a self-financing non-minority institution affiliated to Anna University and approved by the All India Council for Technical Education (AICTE). The institution is also ISO-certified."
-        image={aboutvec}
+        images={campusImages}
       />
       <StepsSection
         title="Admission Process"
