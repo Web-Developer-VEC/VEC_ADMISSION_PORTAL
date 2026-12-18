@@ -7,10 +7,11 @@ const {
   getAllApplications,
   getApplicationStatus
 } = require('../../controllers/lead_controller/application.controller');
+const { verifyToken, authorizeRoles } = require("../../middleware/auth.middleware");
 
 router.post('/save', uploadApplicationDocs, saveApplication);
 router.get('/get_by_email', getApplicationByEmail);
-router.get('/get_', getAllApplications);
+router.get('/get_',verifyToken, authorizeRoles("admin"), getAllApplications);
 router.get("/status", getApplicationStatus);
 
 module.exports = router;
