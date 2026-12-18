@@ -4,7 +4,7 @@ const { mongoose } = require("../config/db");
 const { sendEmailOtp, sendSmsOtp } = require("../config/aws");
 
 const JWT_SECRET = process.env.JWT_SECRET || "vec_admission_secret_key";
-const VALID_ROLES = ["lead", "admin"];
+const VALID_ROLES = ["lead", "admin", "superadmin"];
 
 const resolveLoginInput = (body = {}) => {
   const rawValue =
@@ -39,7 +39,7 @@ const checkRequestedRole = (requestedRole, user) => {
 
   const normalizedRequested = requestedRole.toString().toLowerCase().trim();
   if (!VALID_ROLES.includes(normalizedRequested)) {
-    return { ok: false, status: 400, error: "Invalid role. Allowed roles: lead, admin" };
+    return { ok: false, status: 400, error: "Invalid role. Allowed roles: lead, admin, superadmin" };
   }
 
   if (normalizedRequested !== userRole) {

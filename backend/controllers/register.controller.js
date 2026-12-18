@@ -4,7 +4,7 @@ const { mongoose } = require("../config/db");
 const { sendEmailOtp } = require("../config/aws");
 
 const JWT_SECRET = process.env.JWT_SECRET || "vec_admission_secret_key";
-const VALID_ROLES = ["lead", "admin"];
+const VALID_ROLES = ["lead", "admin", "superadmin"];
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -128,23 +128,25 @@ const createRegistration = async (req, res) => {
     const normalizedRole = role.toString().toLowerCase().trim();
     if (!VALID_ROLES.includes(normalizedRole)) {
       console.error("[ERROR] Registration failed: Invalid role ->", role);
-      return res.status(400).json({ error: "Invalid role. Allowed roles: lead, admin" });
+      return res.status(400).json({ error: "Invalid role. Allowed roles: lead, admin, superadmin" });
     }
 
+    const isAdminRole = normalizedRole === "admin" || normalizedRole === "superadmin";
+
     if (
-      normalizedRole === "admin" &&
+      isAdminRole &&
       process.env.ADMIN_SECRET &&
       adminSecret !== process.env.ADMIN_SECRET
     ) {
-      console.error("[ERROR] Admin registration failed: Invalid admin secret");
+      console.error(`[ERROR] ${normalizedRole} registration failed: Invalid admin secret`);
       return res.status(403).json({ error: "Invalid admin secret key" });
     }
 
-    if (normalizedRole === "admin") {
+    if (isAdminRole) {
       if (!name || !email || !phone || !password) {
-        console.error("[ERROR] Admin registration failed: Missing required fields");
+        console.error(`[ERROR] ${normalizedRole} registration failed: Missing required fields`);
         return res.status(400).json({
-          error: "Admin registration requires: name, email, phone, password",
+          error: `${normalizedRole} registration requires: name, email, phone, password`,
         });
       }
     } else if (!name || !email || !phone || !state || !city || !program || !course || !password) {
@@ -218,7 +220,7 @@ const getAllRegistrations = async (req, res) => {
     if (req.query.role) {
       const normalizedRole = req.query.role.toString().toLowerCase().trim();
       if (!VALID_ROLES.includes(normalizedRole)) {
-        return res.status(400).json({ error: "Invalid role filter. Allowed: lead, admin" });
+        return res.status(400).json({ error: "Invalid role filter. Allowed: lead, admin, superadmin" });
       }
       filter.role = normalizedRole;
     }
