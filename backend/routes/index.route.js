@@ -4,7 +4,14 @@ const router = express.Router();
 
 const register = require("./register.route");
 const loginRoutes = require('./login.route');
-router.use("/student", register);
-router.use("/login",loginRoutes)
+const applicationRoutes = require('./lead_route/application.route');
+const registerpageRoutes = require("./registerpagedata.route");
+const profileRoutes = require("./lead_route/profile.route");
+
+router.use("/profile", profileRoutes);
+router.use('/application', applicationRoutes);
+router.use('/student', register);
+router.use('/login', loginRoutes);
+router.use('/pagedata',registerpageRoutes );
 
 module.exports = router;

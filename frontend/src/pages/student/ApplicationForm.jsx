@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import Swal from "sweetalert2";
 import styles from "./ApplicationForm.module.css";
 
 const steps = [
@@ -114,7 +117,10 @@ const courseOptions = [
 
 function FieldShell({ label, name, required, error, wide, children }) {
   return (
-    <div className={`${styles.field} ${wide ? styles.full : ""} ${error ? styles.hasError : ""}`}>
+    <div
+      className={`${styles.field} ${wide ? styles.full : ""} ${error ? styles.hasError : ""
+        }`}
+    >
       <label htmlFor={name} className={styles.label}>
         {label}
         {required && <span className={styles.required}>*</span>}
@@ -231,6 +237,7 @@ function UploadField({ label, name, file, onChange, required = false }) {
 
 function App() {
   const [step, setStep] = useState(0);
+  const navigate = useNavigate();
   const [data, setData] = useState(initialData);
   const [files, setFiles] = useState({});
   const [exams, setExams] = useState([
@@ -241,9 +248,16 @@ function App() {
   const update = (e) => {
     const { name, value, type, checked } = e.target;
 
+    let updatedValue = type === "checkbox" ? checked : value;
+
+    // Mobile number validation
+    if (name === "mobile") {
+      updatedValue = value.replace(/\D/g, "").slice(0, 10);
+    }
+
     setData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: updatedValue,
     }));
 
     setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -267,6 +281,10 @@ function App() {
 
       if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
         newErrors.email = "Enter a valid email address";
+      }
+
+      if (data.mobile && !/^[6-9]\d{9}$/.test(data.mobile)) {
+        newErrors.mobile = "Enter a valid 10-digit mobile number";
       }
     }
 
@@ -374,23 +392,289 @@ function App() {
     );
   };
 
-  const handleSubmit = (e) => {
+  // Build payload in backend structure
+  const buildApplicationPayload = () => {
+    const correspondenceAddress = {
+      country: data.country,
+      state: data.state,
+      district: data.district,
+      city: data.city,
+      address1: data.address1,
+      address2: data.address2,
+      pincode: data.pincode,
+    };
+
+    const permanentAddress = data.sameAddress
+      ? { ...correspondenceAddress }
+      : {
+        country: data.permanentCountry,
+        state: data.permanentState,
+        district: data.permanentDistrict,
+        city: data.permanentCity,
+        address1: data.permanentAddress1,
+        address2: data.permanentAddress2,
+        pincode: data.permanentPincode,
+      };
+
+    const applicantFullName = [
+      data.title,
+      data.firstName,
+      data.lastName,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return {
+      isDraft: false,
+
+      personalDetails: {
+        basicInfo: {
+          title: data.title,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          email: data.email,
+          mobile: data.mobile,
+          alternateMobile: data.alternateMobile,
+          gender: data.gender,
+          dob: data.dob,
+          bloodGroup: data.bloodGroup,
+          religion: data.religion,
+          nationality: data.nationality,
+          category: data.category,
+          aadhaar: data.aadhaar,
+          pan: data.pan,
+        },
+
+        passport: {
+          issuingCountry: data.passportCountry,
+          number: data.passportNumber,
+          validUpto: data.passportValidUpto,
+        },
+
+        father: {
+          title: data.fatherTitle,
+          name: data.fatherName,
+          mobile: data.fatherMobile,
+          email: data.fatherEmail,
+          occupation: data.fatherOccupation,
+        },
+
+        mother: {
+          title: data.motherTitle,
+          name: data.motherName,
+          mobile: data.motherMobile,
+          email: data.motherEmail,
+          occupation: data.motherOccupation,
+        },
+
+        guardian: {
+          title: data.guardianTitle,
+          name: data.guardianName,
+          mobile: data.guardianMobile,
+          email: data.guardianEmail,
+          occupation: data.guardianOccupation,
+          relationship: data.guardianRelationship,
+          familyIncome: data.familyIncome,
+        },
+
+        address: {
+          sameAddress: data.sameAddress,
+          correspondence: correspondenceAddress,
+          permanent: permanentAddress,
+        },
+      },
+
+      academics: {
+        qualification: data.qualification,
+
+        tenth: {
+          school: data.tenthSchool,
+          board: data.tenthBoard,
+          year: data.tenthYear,
+          scheme: data.tenthScheme,
+          marks: data.tenthMarks,
+        },
+
+        twelfth: {
+          school: data.twelfthSchool,
+          board: data.twelfthBoard,
+          year: data.twelfthYear,
+          status: data.twelfthStatus,
+          scheme: data.twelfthScheme,
+          marks: data.twelfthMarks,
+        },
+
+        diploma: {
+          institute: data.diplomaInstitute,
+          board: data.diplomaBoard,
+          year: data.diplomaYear,
+          status: data.diplomaStatus,
+          scheme: data.diplomaScheme,
+          marks: data.diplomaMarks,
+        },
+
+        graduation: {
+          university: data.graduationUniversity,
+          degree: data.graduationDegree,
+          year: data.graduationYear,
+          status: data.graduationStatus,
+          scheme: data.graduationScheme,
+          marks: data.graduationMarks,
+        },
+      },
+
+      preferences: {
+        program: data.program,
+        preference1: data.preference1,
+        preference2: data.preference2,
+        preference3: data.preference3,
+        lateralEntry: data.lateralEntry,
+        collegeName: data.collegeName,
+
+        cutoffDetails: {
+          maths: data.maths,
+          physics: data.physics,
+          chemistry: data.chemistry,
+          cutoff: data.cutoff,
+        },
+
+        entranceGiven: data.entranceGiven,
+
+        entranceExams:
+          data.entranceGiven === "Yes" ? exams : [],
+      },
+
+      docs: {
+        files: {
+          aadhaarCard: null,
+          tenthMarksheet: null,
+          twelfthMarksheet: null,
+          diplomaMarksheet: null,
+          graduationMarksheet: null,
+          entranceScorecard: null,
+          experienceCertificates: null,
+          passport: null,
+        },
+
+        declaration: {
+          applicantName:
+            data.applicantName.trim() || applicantFullName,
+
+          parentName:
+            data.parentName.trim() || data.fatherName,
+
+          date: data.date,
+          place: data.place,
+          accepted: data.declaration,
+        },
+      },
+    };
+  };
+
+  // Submit application
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!data.declaration) {
-      alert("Please accept the declaration.");
+      Swal.fire({
+        icon: "warning",
+        title: "Declaration Required",
+        text: "Please accept the declaration before submitting.",
+        confirmButtonText: "Okay",
+        confirmButtonColor: "#861F32",
+      });
       return;
     }
 
-    const permanentAddress = data.sameAddress
-      ? {
-        permanentCountry: data.country,
-        permanentState: data.state,
-        permanentDistrict: data.district,
-        permanentCity: data.city,
-        permanentAddress1: data.address1,
-        permanentAddress2: data.address2,
-        permanentPincode: data.pincode,
+    // Validate required documents
+    const requiredDocuments = [
+      ["aadhaarCard", "Aadhaar Card"],
+      ["tenthMarksheet", "Class X Marksheet"],
+    ];
+
+    if (data.qualification === "HSC") {
+      requiredDocuments.push([
+        "twelfthMarksheet",
+        "Class XII Marksheet",
+      ]);
+    }
+
+    if (data.qualification === "Diploma") {
+      requiredDocuments.push([
+        "diplomaMarksheet",
+        "Diploma Marksheet",
+      ]);
+    }
+
+    if (data.program === "PG") {
+      requiredDocuments.push([
+        "graduationMarksheet",
+        "Graduation Marksheet",
+      ]);
+    }
+
+    const missingDocument = requiredDocuments.find(
+      ([field]) => !files[field]
+    );
+
+    if (missingDocument) {
+      Swal.fire({
+        icon: "warning",
+        title: "Document Required!",
+        text: `Please upload ${missingDocument[1]}.`,
+        confirmButtonText: "Okay",
+        confirmButtonColor: "#861F32",
+      });
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      // Build application payload
+      const applicationPayload = buildApplicationPayload();
+
+      // Create multipart FormData
+      const formData = new FormData();
+
+      // Append backend's expected top-level fields
+      formData.append(
+        "personalDetails",
+        JSON.stringify(applicationPayload.personalDetails)
+      );
+
+      formData.append(
+        "academics",
+        JSON.stringify(applicationPayload.academics)
+      );
+
+      formData.append(
+        "preferences",
+        JSON.stringify(applicationPayload.preferences)
+      );
+
+      formData.append(
+        "docs",
+        JSON.stringify(applicationPayload.docs)
+      );
+
+      formData.append("isDraft", "false");
+
+      // Append original selected files
+      Object.entries(files).forEach(([fieldName, file]) => {
+        if (file instanceof File) {
+          formData.append(fieldName, file);
+        }
+      });
+
+      console.log("Application payload:", applicationPayload);
+
+      // Debug FormData
+      for (const [key, value] of formData.entries()) {
+        console.log(
+          key,
+          value instanceof File ? value.name : value
+        );
       }
       : {};
 
@@ -401,14 +685,52 @@ function App() {
       documents: files,
     };
 
-    console.log("Application:", applicationData);
-    alert("Application validated successfully!");
+      console.log("Backend response:", response.data);
+
+      Swal.fire({
+        icon: "success",
+        title: "Application Submitted!",
+        text: response.data?.message ||
+          "Application submitted successfully!",
+        confirmButtonText: "Done",
+        confirmButtonColor: "#861F32",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          navigate("/student");
+        }
+      });
+    } catch (error) {
+      console.error("Application submission error:", error);
+
+      console.error(
+        "Backend error response:",
+        error.response?.data
+      );
+
+      const errorMessage =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        error.message ||
+        "Something went wrong while submitting your application.";
+
+      Swal.fire({
+        icon: "error",
+        title: "Submission Failed!",
+        text: `Submission failed: ${errorMessage}`,
+        confirmButtonText: "Try Again",
+        confirmButtonColor: "#861F32",
+      });
+
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const progress = ((step + 1) / steps.length) * 100;
-
   return (
-    <div className={`${styles.page} min-h-screen`} style={{ paddingTop: "96px" }}>
+    <div
+      className={`${styles.page} min-h-screen`}
+      style={{ paddingTop: "130px" }}
+    >
       <main
         style={{
           maxWidth: "1200px",
@@ -419,14 +741,14 @@ function App() {
         }}
       >
         <div style={{ marginBottom: "14px" }}>
-          <h2 className="text-lg font-semibold text-[#A51C30] sm:text-xl">
+          <h2 className={styles.applicationTitle}>
             Application Form
           </h2>
           <p
             className="text-[11px] text-gray-600 sm:text-xs"
             style={{ marginTop: "4px" }}
           >
-            Complete all the required details to submit your application.
+            {/* Complete all the required details to submit your application. */}
           </p>
         </div>
 
@@ -465,10 +787,17 @@ function App() {
 
                 {index !== steps.length - 1 && (
                   <div
-                    className={`h-px min-w-3 flex-1 ${index < step ? "bg-[#E5B900]" : "bg-[#E5B900]/40"
-                      }`}
-                    style={{ marginLeft: "8px", marginRight: "8px" }}
-                  />
+                    className="h-[3px] min-w-3 flex-1 overflow-hidden rounded-full bg-[#E5B900]/25"
+                    style={{
+                      marginLeft: "8px",
+                      marginRight: "8px",
+                    }}
+                  >
+                    <div
+                      className="h-full rounded-full bg-[#A51C30] transition-all duration-500"
+                      style={{ width: index < step ? "100%" : "0%" }}
+                    />
+                  </div>
                 )}
               </div>
             ))}
@@ -478,16 +807,6 @@ function App() {
             <p className="text-[11px] font-semibold text-[#A51C30]">
               Step {step + 1} of 4: {steps[step]}
             </p>
-          </div>
-
-          <div
-            className="h-1 overflow-hidden rounded-full bg-[#E5B900]/25"
-            style={{ marginTop: "8px" }}
-          >
-            <div
-              className="h-full rounded-full bg-[#A51C30] transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
           </div>
         </div>
 
