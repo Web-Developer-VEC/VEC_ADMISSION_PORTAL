@@ -6,7 +6,9 @@ const loginRoutes = require('./login.route');
 const applicationRoutes = require('./lead_route/application.route');
 const registerpageRoutes = require("./registerpagedata.route");
 const profileRoutes = require("./lead_route/profile.route");
+const queryRoutes = require("./lead_route/query.route");
 
+router.use("/query", queryRoutes);
 router.use("/profile", profileRoutes);
 router.use('/application', applicationRoutes);
 router.use('/student', register);
