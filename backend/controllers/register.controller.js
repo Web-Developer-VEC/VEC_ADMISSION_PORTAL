@@ -1,6 +1,18 @@
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 const { mongoose } = require("../config/db");
 const { sendEmailOtp } = require("../config/aws");
+
+const JWT_SECRET = process.env.JWT_SECRET || "vec_admission_secret_key";
+const VALID_ROLES = ["lead", "admin"];
+
+const generateToken = (user) => {
+  return jwt.sign(
+    { id: user._id, email: user.email, phone: user.phone, role: user.role },
+    JWT_SECRET,
+    { expiresIn: "1d" }
+  );
+};
 
 const sendEmailVerificationOtp = async (req, res) => {
   try {
@@ -100,16 +112,49 @@ const verifyEmailOtp = async (req, res) => {
 
 const createRegistration = async (req, res) => {
   try {
-    const { name, email, phone, state, city, program, course, password } = req.body;
+    const {
+      name,
+      email,
+      phone,
+      state,
+      city,
+      program,
+      course,
+      password,
+      role = "lead",
+      adminSecret,
+    } = req.body;
 
-    if (!name || !email || !phone || !state || !city || !program || !course || !password) {
-      console.error("[ERROR] Registration failed: Missing required fields");
+    const normalizedRole = role.toString().toLowerCase().trim();
+    if (!VALID_ROLES.includes(normalizedRole)) {
+      console.error("[ERROR] Registration failed: Invalid role ->", role);
+      return res.status(400).json({ error: "Invalid role. Allowed roles: lead, admin" });
+    }
+
+    if (
+      normalizedRole === "admin" &&
+      process.env.ADMIN_SECRET &&
+      adminSecret !== process.env.ADMIN_SECRET
+    ) {
+      console.error("[ERROR] Admin registration failed: Invalid admin secret");
+      return res.status(403).json({ error: "Invalid admin secret key" });
+    }
+
+    if (normalizedRole === "admin") {
+      if (!name || !email || !phone || !password) {
+        console.error("[ERROR] Admin registration failed: Missing required fields");
+        return res.status(400).json({
+          error: "Admin registration requires: name, email, phone, password",
+        });
+      }
+    } else if (!name || !email || !phone || !state || !city || !program || !course || !password) {
+      console.error("[ERROR] Lead registration failed: Missing required fields");
       return res.status(400).json({
         error: "All fields are required: name, email, phone, state, city, program, course, password",
       });
     }
 
-    const cleanEmail = email.toLowerCase().trim();
+    const cleanEmail = email.toString().toLowerCase().trim();
     const usersCollection = mongoose.connection.collection("Users");
 
     const existing = await usersCollection.findOne({ email: cleanEmail });
@@ -131,16 +176,17 @@ const createRegistration = async (req, res) => {
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password.toString(), 10);
 
     const newRegistration = {
-      name: name.trim(),
+      name: name.toString().trim(),
       email: cleanEmail,
-      phone: phone.trim(),
-      state: state.trim(),
-      city: city.trim(),
-      program: program.trim(),
-      course: course.trim(),
+      phone: phone.toString().trim(),
+      role: normalizedRole,
+      state: state ? state.toString().trim() : "",
+      city: city ? city.toString().trim() : "",
+      program: program ? program.toString().trim() : "",
+      course: course ? course.toString().trim() : "",
       password: hashedPassword,
       isEmailVerified: true,
       createdAt: new Date(),
@@ -150,11 +196,15 @@ const createRegistration = async (req, res) => {
     await verificationCollection.deleteOne({ email: cleanEmail });
 
     const { password: _, ...userData } = newRegistration;
+    const createdUser = { _id: result.insertedId, ...userData };
+    const token = generateToken(createdUser);
 
-    console.log("[SUCCESS] New student registered:", cleanEmail);
+    console.log(`[SUCCESS] New ${normalizedRole} registered:`, cleanEmail);
     return res.status(201).json({
       message: "Registration saved to MongoDB",
-      data: { _id: result.insertedId, ...userData },
+      token,
+      role: normalizedRole,
+      data: createdUser,
     });
   } catch (error) {
     console.error("[ERROR] Registration error:", error.message);
@@ -164,9 +214,18 @@ const createRegistration = async (req, res) => {
 
 const getAllRegistrations = async (req, res) => {
   try {
+    const filter = {};
+    if (req.query.role) {
+      const normalizedRole = req.query.role.toString().toLowerCase().trim();
+      if (!VALID_ROLES.includes(normalizedRole)) {
+        return res.status(400).json({ error: "Invalid role filter. Allowed: lead, admin" });
+      }
+      filter.role = normalizedRole;
+    }
+
     const registrations = await mongoose.connection
       .collection("Users")
-      .find({}, { projection: { password: 0, otp: 0, otpExpiresAt: 0 } })
+      .find(filter, { projection: { password: 0, otp: 0, otpExpiresAt: 0 } })
       .sort({ createdAt: -1 })
       .toArray();
 
