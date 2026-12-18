@@ -5,7 +5,7 @@ const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
 const region = process.env.AWS_REGION || "ap-south-1";
 
 const awsConfig = {
-  region: process.env.AWS_REGION || 'ap-south-1',
+  region,
   credentials: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
@@ -14,8 +14,8 @@ const awsConfig = {
 
 const sesClient = new SESClient(awsConfig);
 const snsClient = new SNSClient(awsConfig);
+const s3Client = new S3Client(awsConfig);
 
-// Send OTP via AWS SES (Email)
 const sendEmailOtp = async (toEmail, otp) => {
   try {
     const params = {
@@ -50,7 +50,6 @@ const sendEmailOtp = async (toEmail, otp) => {
   }
 };
 
-// Send OTP via AWS SNS (SMS)
 const sendSmsOtp = async (phone, otp) => {
   try {
     const formattedPhone = phone.startsWith("+") ? phone : `+91${phone}`;
@@ -102,6 +101,7 @@ const uploadFileToS3 = async (file, folder = "applications") => {
 module.exports = {
   sesClient,
   snsClient,
+  s3Client,
   sendEmailOtp,
   sendSmsOtp,
   uploadFileToS3,
