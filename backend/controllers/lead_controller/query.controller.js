@@ -3,8 +3,15 @@ const { mongoose } = require("../../config/db");
 const VALID_STATUSES = ["Open", "Answered", "Closed"];
 let isQueryIndexReady = false;
 
+const getDb = () => {
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+    throw new Error("MongoDB is not connected");
+  }
+  return mongoose.connection.db;
+};
+
 const generateUniqueQueryId = async () => {
-  const db = mongoose.connection;
+  const db = getDb();
 
   if (!isQueryIndexReady) {
     await db
@@ -41,6 +48,7 @@ const buildQueryFilter = (id) => {
 
 const createQuery = async (req, res) => {
   try {
+    const db = getDb();
     const email = req.body.email || req.user?.email;
     const { name, phone, category = "General", subject } = req.body;
     const message = req.body.message || req.body.description || req.body.query;
@@ -53,8 +61,8 @@ const createQuery = async (req, res) => {
     }
 
     const cleanEmail = email.toString().toLowerCase().trim();
-    const usersCollection = mongoose.connection.collection("Users");
-    const queriesCollection = mongoose.connection.collection("Queries");
+    const usersCollection = db.collection("Users");
+    const queriesCollection = db.collection("Queries");
 
     const user = await usersCollection.findOne({ email: cleanEmail });
     const queryId = await generateUniqueQueryId();
@@ -77,7 +85,14 @@ const createQuery = async (req, res) => {
 
     const result = await queriesCollection.insertOne(newQuery);
 
-    console.log(`[SUCCESS] Query ${queryId} created by:`, cleanEmail);
+    if (!result.acknowledged || !result.insertedId) {
+      throw new Error("MongoDB did not acknowledge query insert");
+    }
+
+    console.log(
+      `[SUCCESS] Saved ${queryId} in ${db.databaseName}.Queries (_id: ${result.insertedId})`
+    );
+
     return res.status(201).json({
       message: "Query created successfully",
       data: { _id: result.insertedId, ...newQuery },
@@ -93,6 +108,7 @@ const createQuery = async (req, res) => {
 
 const replyQuery = async (req, res) => {
   try {
+    const db = getDb();
     const id = req.params.id || req.body.id || req.body.queryId;
     const replyMessage = req.body.reply || req.body.message;
     const senderRole = (req.body.senderRole || req.body.role || req.user?.role || "admin")
@@ -119,7 +135,7 @@ const replyQuery = async (req, res) => {
       });
     }
 
-    const queriesCollection = mongoose.connection.collection("Queries");
+    const queriesCollection = db.collection("Queries");
     const filter = buildQueryFilter(id);
     const now = new Date();
 
@@ -149,7 +165,7 @@ const replyQuery = async (req, res) => {
       return res.status(404).json({ error: "Query not found" });
     }
 
-    console.log(`[SUCCESS] Reply added to query ${updatedQuery.queryId} (${nextStatus})`);
+    console.log(`[SUCCESS] Reply added to ${updatedQuery.queryId} (${nextStatus})`);
     return res.json({
       message: "Reply sent successfully",
       data: updatedQuery,
@@ -165,6 +181,7 @@ const replyQuery = async (req, res) => {
 
 const getSingleQuery = async (req, res) => {
   try {
+    const db = getDb();
     const id = req.params.id || req.query.id || req.query.queryId;
 
     if (!id) {
@@ -172,7 +189,7 @@ const getSingleQuery = async (req, res) => {
       return res.status(400).json({ error: "Query id is required" });
     }
 
-    const queryDoc = await mongoose.connection
+    const queryDoc = await db
       .collection("Queries")
       .findOne(buildQueryFilter(id));
 
@@ -194,6 +211,7 @@ const getSingleQuery = async (req, res) => {
 
 const getAllQueries = async (req, res) => {
   try {
+    const db = getDb();
     const filter = {};
 
     if (req.query.email) {
@@ -208,13 +226,13 @@ const getAllQueries = async (req, res) => {
       filter.category = req.query.category.toString().trim();
     }
 
-    const queries = await mongoose.connection
+    const queries = await db
       .collection("Queries")
       .find(filter)
       .sort({ updatedAt: -1 })
       .toArray();
 
-    console.log(`[SUCCESS] Fetched ${queries.length} queries`);
+    console.log(`[SUCCESS] Fetched ${queries.length} queries from ${db.databaseName}.Queries`);
     return res.json(queries);
   } catch (error) {
     console.error("[ERROR] Failed to fetch queries:", error.message);
