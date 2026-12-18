@@ -1,3 +1,4 @@
+
 import styles from "./Login.module.css";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -268,43 +269,31 @@ export default function FormSection() {
 
 
     return (
-
         <section className={styles.section}>
-
             <div className={styles.overlay}></div>
 
-            {/* TNEA Code */}
             <img src={tnea} alt="TNEA Code" className={styles.tnea} />
 
             <div className={styles.container}>
 
                 {/* LEFT SIDE */}
                 <div className={styles.callingBox}>
-
-                    <h1>Calling <br />
-
+                    <h1>
+                        Calling <br />
                         <span>Bachelor of Technology & Engineering</span><br />
-
                         and <br />
-
                         <span>Master of Engineering</span><br />
-
                         Aspirants
-
                     </h1>
-
-
                 </div>
-
 
                 {/* RIGHT SIDE FORM */}
                 <div className={styles.formContainer}>
-
                     <h2>Admissions Open 2026</h2>
 
                     <div className={styles.tabs}>
-
                         <button
+                            type="button"
                             className={`${styles.tabButton} ${activeTab === "register" ? styles.active : ""}`}
                             onClick={() => setActiveTab("register")}
                         >
@@ -312,20 +301,17 @@ export default function FormSection() {
                         </button>
 
                         <button
+                            type="button"
                             className={`${styles.tabButton} ${activeTab === "login" ? styles.active : ""}`}
                             onClick={() => setActiveTab("login")}
                         >
                             Login
                         </button>
-
                     </div>
-
 
                     {/* REGISTER */}
                     {activeTab === "register" && (
-
-                        <form className={styles.form}>
-
+                        <form className={styles.form} onSubmit={handleRegister}>
                             <p>UG Application Form 2026</p>
 
                             <input
@@ -336,10 +322,104 @@ export default function FormSection() {
                                 required
                             />
 
-                            <input type="email" placeholder="Enter Email Address *" />
+                            {/* EMAIL VERIFICATION */}
+                            <div className={styles.emailRow}>
+                                <input
+                                    type="email"
+                                    placeholder="Enter Email Address *"
+                                    value={email}
+                                    onChange={(e) => handleEmailChange(e.target.value)}
+                                    required
+                                    disabled={emailVerified}
+                                />
+
+                                {!emailVerified && (
+                                    <button
+                                        type="button"
+                                        className={styles.verifyBtn}
+                                        onClick={handleSendOTP}
+                                        disabled={emailLoading}
+                                    >
+                                        {emailLoading ? "Sending..." : otpSent ? "Resend" : "Verify"}
+                                    </button>
+                                )}
+
+                                {emailVerified && (
+                                    <span className={styles.verifiedBadge}>
+                                        ✓ Verified
+                                    </span>
+                                )}
+                            </div>
+
+                            {/* OTP FIELD */}
+                            {otpSent && !emailVerified && (
+                                <div className={styles.otpRow}>
+                                    <input
+                                        type="text"
+                                        inputMode="numeric"
+                                        placeholder="Enter Email OTP"
+                                        value={otp}
+                                        onChange={(e) =>
+                                            setOtp(e.target.value.replace(/\D/g, ""))
+                                        }
+                                        maxLength={6}
+                                    />
+
+                                    <button
+                                        type="button"
+                                        className={styles.verifyBtn}
+                                        onClick={handleVerifyOTP}
+                                        disabled={emailLoading}
+                                    >
+                                        {emailLoading ? "Checking..." : "Verify OTP"}
+                                    </button>
+                                </div>
+                            )}
+
+                            {emailMessage && (
+                                <p className={styles.emailMessage}>
+                                    {emailMessage}
+                                </p>
+                            )}
+
+                            {/* PASSWORD FIELDS */}
+                            {emailVerified && (
+                                <>
+                                    <input
+                                        type="password"
+                                        placeholder="Set Password *"
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        required
+                                        minLength={8}
+                                    />
+
+                                    <input
+                                        type="password"
+                                        placeholder="Confirm Password *"
+                                        value={confirmPassword}
+                                        onChange={(e) =>
+                                            setConfirmPassword(e.target.value)
+                                        }
+                                        required
+                                        minLength={8}
+                                    />
+
+                                    {confirmPassword.length > 0 && (
+                                        <p className={
+                                            passwordsMatch
+                                                ? styles.passwordSuccess
+                                                : styles.passwordError
+                                        }>
+                                            {passwordsMatch
+                                                ? "Passwords match."
+                                                : "Passwords do not match."}
+                                        </p>
+                                    )}
+                                </>
+                            )}
 
                             <div className={styles.phoneRow}>
-
                                 <select>
                                     <option>+91</option>
                                 </select>
@@ -348,12 +428,13 @@ export default function FormSection() {
                                     type="tel"
                                     inputMode="numeric"
                                     value={mobile}
-                                    onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
+                                    onChange={(e) =>
+                                        setMobile(e.target.value.replace(/\D/g, ""))
+                                    }
                                     maxLength={10}
                                     placeholder="Enter Mobile Number"
                                     required
                                 />
-
                             </div>
 
 
@@ -390,7 +471,6 @@ export default function FormSection() {
                                         </option>
                                     ))}
                                 </select>
-
                             </div>
 
                             {/* PROGRAM AND COURSE */}
@@ -428,7 +508,6 @@ export default function FormSection() {
                                         </option>
                                     ))}
                                 </select>
-
                             </div>
 
                             {dropdownError && (
@@ -442,8 +521,11 @@ export default function FormSection() {
                             </div>
 
                             <label className={styles.checkbox}>
-                                <input type="checkbox" />
-                                I authorize Velammal Engineering College and its representatives to contact me via Email, SMS, WhatsApp, or Call for updates and notifications, even if I am on DND/NDNC * *
+                                <input type="checkbox" required />
+                                I authorize Velammal Engineering College and its
+                                representatives to contact me via Email, SMS,
+                                WhatsApp, or Call for updates and notifications,
+                                even if I am on DND/NDNC *
                             </label>
 
                             <button
@@ -457,55 +539,44 @@ export default function FormSection() {
                             >
                                 {registerLoading ? "REGISTERING..." : "REGISTER"}
                             </button>
-
                         </form>
-
                     )}
-
 
                     {/* LOGIN */}
                     {activeTab === "login" && (
-
                         <form className={styles.form}>
+                            <input
+                                type="email"
+                                placeholder="Email Address *"
+                                required
+                            />
 
-                            <input type="email" placeholder="Email Address *" required/>
-
-                            {/* PASSWORD LOGIN */}
                             {loginMode === "password" && (
                                 <>
-                                    <input type="password" placeholder="Password *" required />
+                                    <input
+                                        type="password"
+                                        placeholder="Password *"
+                                        required
+                                    />
 
-                                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px", marginTop: "6px" }}>
-                                        <span
-                                            style={{ cursor: "pointer" }}
-                                            onClick={() => setLoginMode("otp")}
-                                        >
+                                    <div className={styles.loginOptions}>
+                                        <span onClick={() => setLoginMode("otp")}>
                                             Login with OTP
                                         </span>
-
-                                        <span style={{ cursor: "pointer" }}>
-                                            Forgot Password?
-                                        </span>
+                                        <span>Forgot Password?</span>
                                     </div>
                                 </>
                             )}
 
-                            {/* OTP LOGIN */}
                             {loginMode === "otp" && (
                                 <>
                                     <input type="text" placeholder="Enter OTP" />
 
-                                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px", marginTop: "6px" }}>
-                                        <span
-                                            style={{ cursor: "pointer" }}
-                                            onClick={() => setLoginMode("password")}
-                                        >
+                                    <div className={styles.loginOptions}>
+                                        <span onClick={() => setLoginMode("password")}>
                                             Login with Password
                                         </span>
-
-                                        <span style={{ cursor: "pointer" }}>
-                                            Resend OTP
-                                        </span>
+                                        <span>Resend OTP</span>
                                     </div>
                                 </>
                             )}
@@ -517,23 +588,14 @@ export default function FormSection() {
                             <button className={styles.applyBtn}>
                                 LOGIN
                             </button>
-
                         </form>
-
                     )}
-
                 </div>
-
             </div>
 
-
-            {/* Bottom Bar */}
             <div className={styles.bottomBar}>
                 B.Tech, B.E., M.E., and MBA Aspirants Call: +91 89392 21120
             </div>
-
         </section>
-
     );
-
 }
