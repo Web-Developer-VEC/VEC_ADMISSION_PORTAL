@@ -6,6 +6,11 @@ const { sendEmailOtp, sendSmsOtp } = require("../config/aws");
 const JWT_SECRET = process.env.JWT_SECRET || "vec_admission_secret_key";
 const VALID_ROLES = ["lead", "admin", "superadmin"];
 
+const normalizeRole = (role) => {
+  if (!role) return "";
+  return role.toString().toLowerCase().trim().replace(/[\s_-]+/g, "");
+};
+
 const resolveLoginInput = (body = {}) => {
   const rawValue =
     body.email ||
@@ -34,12 +39,20 @@ const findUser = async (collection, loginInput) => {
 };
 
 const checkRequestedRole = (requestedRole, user) => {
-  const userRole = (user.role || "lead").toLowerCase();
+  const userRole = normalizeRole(user.role) || "lead";
   if (!requestedRole) return { ok: true, userRole };
 
-  const normalizedRequested = requestedRole.toString().toLowerCase().trim();
+  const normalizedRequested = normalizeRole(requestedRole);
   if (!VALID_ROLES.includes(normalizedRequested)) {
-    return { ok: false, status: 400, error: "Invalid role. Allowed roles: lead, admin, superadmin" };
+    return {
+      ok: false,
+      status: 400,
+      error: "Invalid role. Allowed roles: lead, admin, superadmin",
+    };
+  }
+
+  if (normalizedRequested === "admin" && userRole === "superadmin") {
+    return { ok: true, userRole };
   }
 
   if (normalizedRequested !== userRole) {
@@ -81,7 +94,9 @@ const loginWithPassword = async (req, res) => {
 
     const roleCheck = checkRequestedRole(role, user);
     if (!roleCheck.ok) {
-      console.error("[ERROR] Login role mismatch ->", loginInput.value);
+      console.error(
+        `[ERROR] Login role mismatch for ${loginInput.value}: DB role='${user.role || "missing (defaults to lead)"}', requested='${role}'`
+      );
       return res.status(roleCheck.status).json({ error: roleCheck.error });
     }
 
@@ -134,7 +149,9 @@ const sendOtp = async (req, res) => {
 
     const roleCheck = checkRequestedRole(role, user);
     if (!roleCheck.ok) {
-      console.error("[ERROR] Send OTP role mismatch ->", loginInput.value);
+      console.error(
+        `[ERROR] Send OTP role mismatch for ${loginInput.value}: DB role='${user.role || "missing (defaults to lead)"}', requested='${role}'`
+      );
       return res.status(roleCheck.status).json({ error: roleCheck.error });
     }
 
@@ -184,7 +201,9 @@ const verifyOtpLogin = async (req, res) => {
 
     const roleCheck = checkRequestedRole(role, user);
     if (!roleCheck.ok) {
-      console.error("[ERROR] Verify OTP role mismatch ->", loginInput.value);
+      console.error(
+        `[ERROR] Verify OTP role mismatch for ${loginInput.value}: DB role='${user.role || "missing (defaults to lead)"}', requested='${role}'`
+      );
       return res.status(roleCheck.status).json({ error: roleCheck.error });
     }
 
