@@ -12,7 +12,10 @@ import tnea from "../../assets/tnea.png";
 import {
     sendEmailOTP,
     verifyEmailOTP,
-    registerStudent
+    registerStudent,
+    loginWithPassword,
+    sendLoginOTP,
+    verifyLoginOTP
 } from "../../services/authService";
 export default function FormSection() {
     const [name, setName] = useState("");
@@ -24,6 +27,14 @@ export default function FormSection() {
     const [cities, setCities] = useState([]);
     const [programs, setPrograms] = useState([]);
     const [courses, setCourses] = useState([]);
+    // Login
+    const [loginEmail, setLoginEmail] = useState("");
+    const [loginPassword, setLoginPassword] = useState("");
+    const [loginRole, setLoginRole] = useState("lead");
+    const [loginOtp, setLoginOtp] = useState("");
+    const [loginOtpSent, setLoginOtpSent] = useState(false);
+    const [loginLoading, setLoginLoading] = useState(false);
+    const [loginMessage, setLoginMessage] = useState("");
 
     // Selected dropdown values
     const [selectedState, setSelectedState] = useState("");
@@ -56,6 +67,99 @@ export default function FormSection() {
 
     const passwordsMatch =
         password.length > 0 && password === confirmPassword;
+
+    const handleLoginSuccess = (data) => {
+        const role = (data.role || data.user?.role || "").toLowerCase();
+
+        if (!data.token || !role) {
+            setLoginMessage("Invalid login response.");
+            return;
+        }
+
+        if (!["lead", "admin", "superadmin"].includes(role)) {
+            setLoginMessage("Unauthorized account role.");
+            return;
+        }
+
+        sessionStorage.setItem("accessToken", data.token);
+        sessionStorage.setItem("role", role);
+
+        if (role === "lead") {
+            navigate("/student", { replace: true });
+        } else {
+            navigate("/admin", { replace: true });
+        }
+    };
+
+    const handlePasswordLogin = async (e) => {
+        e.preventDefault();
+        try {
+            setLoginLoading(true);
+            setLoginMessage("");
+
+            const data = await loginWithPassword(
+                loginEmail.trim(),
+                loginPassword,
+            );
+
+            handleLoginSuccess(data);
+
+        } catch (error) {
+            setLoginMessage(
+                error.response?.data?.error || "Login failed."
+            );
+        } finally {
+            setLoginLoading(false);
+        }
+    };
+    const handleSendLoginOTP = async () => {
+        if (!loginEmail.trim()) {
+            setLoginMessage("Please enter your email.");
+            return;
+        }
+
+        try {
+            setLoginLoading(true);
+            setLoginMessage("");
+
+            const data = await sendLoginOTP(
+                loginEmail.trim(),
+            );
+
+            setLoginOtpSent(true);
+            setLoginOtp("");
+            setLoginMessage(data.message);
+
+        } catch (error) {
+            setLoginMessage(
+                error.response?.data?.error || "Unable to send OTP."
+            );
+        } finally {
+            setLoginLoading(false);
+        }
+    };
+    const handleVerifyLoginOTP = async (e) => {
+        e.preventDefault();
+
+        try {
+            setLoginLoading(true);
+            setLoginMessage("");
+
+            const data = await verifyLoginOTP(
+                loginEmail.trim(),
+                loginOtp,
+            );
+
+            handleLoginSuccess(data);
+
+        } catch (error) {
+            setLoginMessage(
+                error.response?.data?.error || "OTP verification failed."
+            );
+        } finally {
+            setLoginLoading(false);
+        }
+    };
 
     // Send OTP to email
     const handleSendOTP = async () => {
@@ -162,13 +266,14 @@ export default function FormSection() {
                 password
             };
 
-            const data = await registerStudent(studentData);
+            const response = await registerStudent(studentData);
 
-            // Registration successful
-            setEmailMessage(data.message || "Registration successful!");
+            if (response.token && response.role === "lead") {
+                sessionStorage.setItem("accessToken", response.token);
+                sessionStorage.setItem("role", response.role);
 
-            // Redirect to student page
-            navigate("/student");
+                navigate("/student", { replace: true });
+            }
 
             // Clear sensitive form fields after successful registration
             setPassword("");
@@ -542,12 +647,27 @@ export default function FormSection() {
                         </form>
                     )}
 
+
                     {/* LOGIN */}
                     {activeTab === "login" && (
-                        <form className={styles.form}>
+                        <form
+                            className={styles.form}
+                            onSubmit={
+                                loginMode === "password"
+                                    ? handlePasswordLogin
+                                    : handleVerifyLoginOTP
+                            }
+                        >
                             <input
                                 type="email"
                                 placeholder="Email Address *"
+                                value={loginEmail}
+                                onChange={(e) => {
+                                    setLoginEmail(e.target.value);
+                                    setLoginOtpSent(false);
+                                    setLoginOtp("");
+                                    setLoginMessage("");
+                                }}
                                 required
                             />
 
@@ -556,13 +676,21 @@ export default function FormSection() {
                                     <input
                                         type="password"
                                         placeholder="Password *"
+                                        value={loginPassword}
+                                        onChange={(e) => setLoginPassword(e.target.value)}
                                         required
                                     />
 
                                     <div className={styles.loginOptions}>
-                                        <span onClick={() => setLoginMode("otp")}>
+                                        <span
+                                            onClick={() => {
+                                                setLoginMode("otp");
+                                                setLoginMessage("");
+                                            }}
+                                        >
                                             Login with OTP
                                         </span>
+
                                         <span>Forgot Password?</span>
                                     </div>
                                 </>
@@ -570,26 +698,71 @@ export default function FormSection() {
 
                             {loginMode === "otp" && (
                                 <>
-                                    <input type="text" placeholder="Enter OTP" />
+                                    {loginOtpSent && (
+                                        <input
+                                            type="text"
+                                            inputMode="numeric"
+                                            placeholder="Enter OTP"
+                                            value={loginOtp}
+                                            onChange={(e) =>
+                                                setLoginOtp(e.target.value.replace(/\D/g, ""))
+                                            }
+                                            maxLength={6}
+                                            required
+                                        />
+                                    )}
 
                                     <div className={styles.loginOptions}>
-                                        <span onClick={() => setLoginMode("password")}>
+                                        <span
+                                            onClick={() => {
+                                                setLoginMode("password");
+                                                setLoginMessage("");
+                                            }}
+                                        >
                                             Login with Password
                                         </span>
-                                        <span>Resend OTP</span>
+
+                                        <span onClick={handleSendLoginOTP}>
+                                            Resend OTP
+                                        </span>
                                     </div>
+
+                                    {!loginOtpSent && (
+                                        <button
+                                            type="button"
+                                            className={styles.verifyBtn}
+                                            onClick={handleSendLoginOTP}
+                                            disabled={loginLoading}
+                                        >
+                                            {loginLoading ? "Sending..." : "Send OTP"}
+                                        </button>
+                                    )}
                                 </>
                             )}
 
-                            <div className={styles.captcha}>
-                                <Turnstile siteKey="0x4AAAAAACpwC8jw4RBLF4Ei" />
-                            </div>
+                            {loginMessage && (
+                                <p className={styles.emailMessage}>
+                                    {loginMessage}
+                                </p>
+                            )}
 
-                            <button className={styles.applyBtn}>
-                                LOGIN
+                            <button
+                                type="submit"
+                                className={styles.applyBtn}
+                                disabled={
+                                    loginLoading ||
+                                    (loginMode === "otp" && !loginOtpSent)
+                                }
+                            >
+                                {loginLoading
+                                    ? "PLEASE WAIT..."
+                                    : loginMode === "password"
+                                        ? "LOGIN"
+                                        : "VERIFY & LOGIN"}
                             </button>
                         </form>
                     )}
+
                 </div>
             </div>
 
