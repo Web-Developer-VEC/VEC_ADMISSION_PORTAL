@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  UserRound, Phone, MapPin, GraduationCap, LockKeyhole, Mail,
+  UserRound, Phone, MapPin, GraduationCap, LockKeyhole,
   ArrowLeft, Eye, EyeOff, CheckCircle2, AlertCircle,
 } from "lucide-react";
 
@@ -15,7 +15,7 @@ const INITIAL_PROFILE = {
 
 const INITIAL_PASSWORDS = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
-// Only these fields can be edited. Email & mobile are locked.
+// Only these fields can be edited. Email & mobile are disabled.
 const EDITABLE = ["name", "alternateMobile", "state", "city", "program", "course"];
 
 const STATE_CITIES = {
@@ -154,7 +154,7 @@ export default function StudentProfile() {
     try {
       setSaving(true);
 
-      // email & mobile are NOT sent (locked)
+      // email & mobile are NOT sent (disabled)
       const payload = {
         name: profile.name.trim(),
         alternateMobile: profile.alternateMobile,
@@ -203,20 +203,15 @@ export default function StudentProfile() {
       <div className={styles.container}>
 
         {/* Back button */}
-        <button type="button" className={styles.backButton} onClick={() => navigate("/student/dashboard")}>
+        <button type="button" className={styles.backButton} onClick={() => navigate("/student")}>
           <ArrowLeft size={19} />
           Back to Dashboard
         </button>
 
         {/* Page heading */}
         <div className={styles.heading}>
-          <div className={styles.headingIcon}>
-            <UserRound size={30} />
-          </div>
-          <div>
-            <h1>My Profile</h1>
-            <p>Manage and update your personal, contact, academic and account details.</p>
-          </div>
+          <h1>My Profile</h1>
+          <p>Manage and update your personal, contact, academic and account details.</p>
         </div>
 
         <form className={styles.card} onSubmit={handleSave} noValidate>
@@ -233,7 +228,7 @@ export default function StudentProfile() {
               </Field>
 
               <Field label="Email Address">
-                <LockedField icon={<Mail size={18} />} value={profile.email} />
+                <input type="email" value={profile.email} disabled />
               </Field>
             </div>
           </section>
@@ -243,7 +238,12 @@ export default function StudentProfile() {
             <SectionTitle icon={<Phone />} title="Contact" />
             <div className={styles.grid}>
               <Field label="Mobile Number">
-                <LockedField icon={<Phone size={18} />} value={profile.mobile} prefix="+91" />
+                <div className={styles.phoneRow}>
+                  <select disabled>
+                    <option>+91</option>
+                  </select>
+                  <input type="tel" value={profile.mobile} disabled />
+                </div>
               </Field>
 
               <Field label="Alternate Mobile No" optional error={errors.alternateMobile}>
@@ -392,18 +392,6 @@ function Field({ label, required, optional, error, children }) {
       </label>
       {children}
       {error && <p className={styles.error}>{error}</p>}
-    </div>
-  );
-}
-
-// Non-editable field (registered email / mobile)
-function LockedField({ icon, value, prefix }) {
-  return (
-    <div className={styles.locked}>
-      {prefix && <em>{prefix}</em>}
-      <span>{value || "—"}</span>
-      {icon}
-      <small>Locked</small>
     </div>
   );
 }

@@ -36,20 +36,10 @@
 /* Heading */
 .heading {
   display: flex;
-  align-items: center;
-  gap: 18px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   margin: 20px 0 18px;
-}
-
-.headingIcon {
-  width: 58px;
-  height: 58px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 13px;
-  background: #fff6dc;
-  color: #111;
 }
 
 .heading h1 {
@@ -170,11 +160,6 @@
   box-shadow: 0 0 0 2px rgba(128, 0, 24, 0.08);
 }
 
-.field select:disabled {
-  background: #f3f3f3;
-  cursor: not-allowed;
-}
-
 .error {
   margin: 0;
   font-size: 12px;
@@ -216,49 +201,22 @@
   color: #800018;
 }
 
-/* Locked (non-editable) fields */
-.locked {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px dashed #b9b9b9;
-  border-radius: 7px;
+/* Disabled (non-editable) fields: email & mobile */
+.field input:disabled,
+.field select:disabled {
   background: #f1f1f1;
-  color: #555;
-  font-size: 14px;
+  color: #666;
   cursor: not-allowed;
 }
 
-.locked em {
-  font-style: normal;
-  font-weight: 600;
-  color: #333;
-  padding-right: 10px;
-  border-right: 1px solid #c8c8c8;
+.phoneRow {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 10px;
 }
 
-.locked span {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.locked svg {
-  color: #777;
-  flex-shrink: 0;
-}
-
-.locked small {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: #e3e3e3;
-  color: #555;
+.phoneRow select {
+  padding: 0 12px;
 }
 
 .note {
