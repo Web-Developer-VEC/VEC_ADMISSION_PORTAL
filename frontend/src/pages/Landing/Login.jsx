@@ -62,9 +62,6 @@ export default function FormSection() {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
 
-    // Replace with your actual backend URL
-    const API_URL = "http://localhost:5000/api/auth";
-
     const passwordsMatch =
         password.length > 0 && password === confirmPassword;
 
