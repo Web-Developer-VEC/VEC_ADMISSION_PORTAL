@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Clock, MessagesSquare } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import api from "../../api/api"; // same path as in QueryCard
+import { useAuth } from "../../context/AuthContext";
 
 /*
   NOTE: padding / margin classes start with "!" (important) because the
@@ -11,91 +13,37 @@ import { useNavigate } from "react-router-dom";
   was centering "My Queries", so the heading uses "!text-left" and "!text-[...]".
 */
 
-/* ------------------------------------------------------------------ */
-/* Dummy data. Replace with the backend response later.                */
-/*                                                                     */
-/* Shape of one query:                                                 */
-/*   id          : string  (query status code shown at the top)         */
-/*   type        : "Admission Query" | "General Query"                  */
-/*   category    : string                                               */
-/*   description : string  (what the student typed in the popup)        */
-/*   date        : ISO date string                                      */
-/*   status      : "Open" | "Closed"                                    */
-/*   answer      : null  (not answered yet)                             */
-/*                 or { by: string, text: string }                      */
-/* ------------------------------------------------------------------ */
-const DUMMY_QUERIES = [
-  {
-    id: "QRY-2026-1042",
-    type: "Admission Query",
-    category: "Fees Details",
-    description:
-      "I would like to know the complete fee structure for the B.Tech AI & DS program for the 2026-27 academic year, including tuition, hostel, transport and examination fees. I also want to know if the fees can be paid in two installments and whether there is any scholarship or fee concession available for students who scored above 95% in the 12th standard. Please share the last date for the first installment as well.",
-    date: "2026-12-14",
-    status: "Open",
-    answer: {
-      by: "Admission Office",
-      text: "The complete fee structure for the 2026-27 academic year has been shared to your registered email. Fees can be paid in two installments, and the details of the installment dates and the merit-based concession for students above 95% will follow shortly from the accounts section. Please keep your 12th mark sheet ready for verification.",
-    },
-  },
-  {
-    id: "QRY-2026-1038",
-    type: "Admission Query",
-    category: "Form Correction",
-    description:
-      "My generated application form lists my department preference as IT instead of CSE. Please correct it before the counselling date.",
-    date: "2026-12-12",
-    status: "Open",
-    answer: null,
-  },
-  {
-    id: "QRY-2026-1019",
-    type: "General Query",
-    category: "Hostel",
-    description:
-      "Is there a hostel vacancy available for first-year female students in Block B? Please also tell me the room types available and the monthly charges for each.",
-    date: "2026-12-05",
-    status: "Closed",
-    answer: {
-      by: "Hostel Warden",
-      text: "Rooms are available in Block B. Details of room types and monthly charges have been sent to your email.",
-    },
-  },
-  {
-    id: "QRY-2026-0994",
-    type: "Admission Query",
-    category: "Eligibility Criteria",
-    description:
-      "I have completed my diploma in Electronics. Am I eligible for lateral entry into the second year of B.Tech AI & DS?",
-    date: "2026-11-28",
-    status: "Closed",
-    answer: {
-      by: "Admission Office",
-      text: "Yes, diploma holders in related branches are eligible for lateral entry. Please upload your diploma mark sheets.",
-    },
-  },
-  {
-    id: "QRY-2026-0981",
-    type: "General Query",
-    category: "Infrastructure",
-    description:
-      "Is the central library open on Sundays during the admission period? I want to visit the campus with my parents.",
-    date: "2026-11-22",
-    status: "Open",
-    answer: null,
-  },
-];
+const QUERIES_URL = "/api/query";
 
-/* Replace the body of this function with the real API call later, e.g.:
+/* Converts one backend document into the shape this page displays. */
+const toQuery = (q) => {
+  /* Latest reply that was not written by the student */
+  const reply = [...(q.replies || [])]
+    .reverse()
+    .find((r) => r.senderRole !== "lead");
 
-   const res = await fetch("/api/student/queries", { credentials: "include" });
-   if (res.status === 404 || res.status === 204) return []; // no queries yet
-   if (!res.ok) throw new Error("Failed to load queries");
-   const text = await res.text();
-   return text ? JSON.parse(text) : []; // empty body = no queries yet
-*/
-const fetchMyQueries = () =>
-  new Promise((resolve) => setTimeout(() => resolve(DUMMY_QUERIES), 400));
+  return {
+    id: q.queryId,
+    type: q.queryType,
+    category: q.queryCategory || q.category,
+    description: q.message,
+    date: q.createdAt,
+    status: q.status || "Open",
+    answer: reply
+      ? { by: reply.senderName || "Admission Office", text: reply.message }
+      : null,
+  };
+};
+
+const fetchMyQueries = async (email) => {
+  /* Never call without an email: the API would return everyone's queries. */
+  if (!email) throw new Error("no-email");
+  const res = await api.get(QUERIES_URL, {
+    params: { email },
+    timeout: 10000,
+  });
+  return Array.isArray(res.data) ? res.data.map(toQuery) : [];
+};
 
 /* Route of the student dashboard. Change this if your route is different. */
 const DASHBOARD_PATH = "/student";
@@ -109,6 +57,7 @@ const formatDate = (iso) =>
 
 const STATUS_STYLES = {
   Open: "bg-[#fde8ea] text-[#7a1c27]",
+  Answered: "bg-[#fdf0c8] text-[#6b4e00]",
   Closed: "bg-[#e1f3e8] text-[#1e6b3a]",
 };
 
@@ -246,6 +195,8 @@ function QueryItem({ query }) {
 
 const MyQueries = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const email = user?.email;
   const [queries, setQueries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -256,24 +207,18 @@ const MyQueries = () => {
     setLoading(true);
     setError("");
 
-    /* If the request never answers, stop waiting after 10 seconds. */
-    const timeout = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("timeout")), 10000)
-    );
-
-    Promise.race([fetchMyQueries(), timeout])
-      .then((data) => {
-        if (cancelled) return;
-        /* Accept [] , { queries: [] } or nothing at all (no queries yet). */
-        const list = Array.isArray(data) ? data : data?.queries;
-        setQueries(Array.isArray(list) ? list : []);
+    fetchMyQueries(email)
+      .then((list) => {
+        if (!cancelled) setQueries(list);
       })
       .catch((err) => {
         if (cancelled) return;
         setError(
-          err?.message === "timeout"
-            ? "This is taking longer than expected. Please try again."
-            : "Could not load your queries. Please try again."
+          err?.message === "no-email"
+            ? "Please log in to see your queries."
+            : err?.code === "ECONNABORTED"
+              ? "This is taking longer than expected. Please try again."
+              : "Could not load your queries. Please try again."
         );
       })
       .finally(() => {
@@ -283,7 +228,7 @@ const MyQueries = () => {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [email, reloadKey]);
 
   return (
     <div

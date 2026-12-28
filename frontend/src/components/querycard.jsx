@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
+import api from "../api/api"; 
 import { useAuth } from "../context/AuthContext";
+
+// If VITE_API_BASE_URL already ends with /api, change this to "/query/create"
+const CREATE_QUERY_URL = "/api/query/create";
+
 const TYPES = ["Admission Query", "General Query"];
 const ADMISSION_CATEGORIES = [
   "Course Details",
@@ -50,14 +55,14 @@ export default function QueryCard({ open, onClose, onSubmit, onMyQueries }) {
 
 function QueryPopup({ onClose, onSubmit, onMyQueries }) {
   const [file, setFile] = useState(null);
+  const fileInput = useRef(null);
+  const { user } = useAuth();
+   console.log("Logged-in User:", user?.email);
   const [description, setDescription] = useState("");
   const [note, setNote] = useState({ text: "", error: false });
   const [queryType, setQueryType] = useState("");
   const [category, setCategory] = useState("");
-  const fileInput = useRef(null);
   const nameInput = useRef(null);
-  const { user } = useAuth();
-  // console.log("Logged-in User:", user);
 
   useEffect(() => {
     nameInput.current?.focus();
@@ -90,18 +95,45 @@ function QueryPopup({ onClose, onSubmit, onMyQueries }) {
     if (fileInput.current) fileInput.current.value = "";
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget));
-    delete data.attachment;
-    if (onSubmit) {
-      onSubmit({ ...data, attachment: file });
-      return;
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+
+    const payload = {
+      email: user?.email,
+      queryCategory: data.category,
+      queryType: data.type,
+      message: data.description,
+    };
+
+    try {
+      let body = payload;
+      let config;
+      if (file) {
+        body = new FormData();
+        Object.entries(payload).forEach(([key, value]) =>
+          body.append(key, value ?? ""),
+        );
+        body.append("attachment", file);
+        // overrides the JSON default in the axios instance
+        config = { headers: { "Content-Type": "multipart/form-data" } };
+      }
+      const res = await api.post(CREATE_QUERY_URL, body, config);
+
+      form.reset();
+      setQueryType("");
+      setCategory("");
+      setDescription("");
+      removeFile();
+      setNote({ text: "Your query has been submitted.", error: false });
+      onSubmit?.(res.data);
+    } catch (err) {
+      setNote({
+        text: err.response?.data?.message || "Could not submit your query.",
+        error: true,
+      });
     }
-    setNote({
-      text: "Submissions are not connected yet, so this query was not sent.",
-      error: false,
-    });
   };
 
   const categories =
