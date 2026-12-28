@@ -11,7 +11,10 @@ import MyQueries from "./pages/student/MyQueries";
 import ApplicationForm from "./pages/student/ApplicationForm";
 import ApplicationManager from "./pages/admin/ApplicationManager";
 import StudentProfile from "./pages/student/StudentProfile";
+
+
 import LeadProfile from "./pages/admin/Leadprofile";
+import LeadsDetails from "./pages/admin/LeadsDetails";
 
 const AppRoutes = () => {
   return (
@@ -31,6 +34,7 @@ const AppRoutes = () => {
 
 
 
+
       {/* </Route> */}
 
       {/* Shared Staff + Admin routes */}
@@ -39,6 +43,7 @@ const AppRoutes = () => {
       {/* </Route> */}
 
       <Route path="/admin/leadprofile" element={<LeadProfile/>}/>
+      <Route path="/admin/leadsdetails" element ={< LeadsDetails />} />
       
     </Routes>
   );

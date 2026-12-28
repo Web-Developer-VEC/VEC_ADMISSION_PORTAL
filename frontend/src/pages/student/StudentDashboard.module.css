@@ -1,4 +1,3 @@
-
 .page {
   --header-h: 150px;
 
@@ -31,25 +30,33 @@
   margin-bottom: 30px;
 }
 
-.welcome {
+/* Title with the short gold underline, same as the Lead Manager page */
+.title {
   margin: 0;
-  font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
   font-weight: 700;
   line-height: 1.1;
+  color: #800000;
 }
 
-.name {
-  display: inline-block;
-  color: #800000;
-  border-bottom: 4px solid #ffcc00;
-  line-height: 1.05;
+.bar {
+  width: 56px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: #fdcc03;
 }
 
 .sub {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   font-size: 1.3rem;
   font-weight: 500;
   color: #666;
+}
+
+.name {
+  font-weight: 600;
+  color: #000;
 }
 
 /* Application button */
@@ -195,7 +202,8 @@
   background: #cfcfcf;
 }
 
-.step.done:not(:last-child)::after {
+/* Green only when the next step is done as well */
+.step.linked:not(:last-child)::after {
   background: #1a7f4b;
 }
 
