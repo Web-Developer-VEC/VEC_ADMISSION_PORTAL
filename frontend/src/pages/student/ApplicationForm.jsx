@@ -3,6 +3,10 @@ import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import Swal from "sweetalert2";
 import styles from "./ApplicationForm.module.css";
+import {
+  markInProgress,
+  markSubmitted,
+} from "../../services/applicationProgress";
 
 const steps = ["Personal", "Academics", "Preferences", "Documents"];
 
@@ -292,13 +296,12 @@ function App() {
   const courseOptions =
     data.program === "PG" ? pgCourseOptions : ugCourseOptions;
 
-  // Update form fields
+
   const update = (e) => {
     const { name, value, type, checked } = e.target;
 
     let updatedValue = type === "checkbox" ? checked : value;
 
-    // Mobile number validation
     if (name === "mobile") {
       updatedValue = value.replace(/\D/g, "").slice(0, 10);
     }
@@ -308,11 +311,16 @@ function App() {
       [name]: updatedValue,
     }));
 
+    // Update dashboard progress
+    markInProgress();
+
     setErrors((prev) => ({
       ...prev,
       [name]: "",
     }));
   };
+
+ 
 
   // Store original selected files
   const updateFile = (e) => {
@@ -324,6 +332,7 @@ function App() {
       ...prev,
       [name]: selectedFiles[0],
     }));
+      markInProgress();
   };
 
   // Validate current step
@@ -766,6 +775,12 @@ function App() {
         "/api/application/save",
         formData
       );
+      // Mark application as successfully submitted
+    // Store actual backend application details
+markSubmitted(
+  response.data?.data?.applicationNo,
+  response.data?.data?.submittedAt
+);
 
       console.log("Backend response:", response.data);
 

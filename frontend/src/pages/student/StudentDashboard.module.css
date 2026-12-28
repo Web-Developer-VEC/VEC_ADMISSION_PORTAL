@@ -304,3 +304,16 @@
     padding-bottom: 12px;
   }
 }
+.formBtn {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.formBtn:hover {
+  background-color: #800000;
+  color: #ffffff;
+  border-color: #800000;
+}
+
+.formBtn:hover svg {
+  color: #ffffff;
+}
