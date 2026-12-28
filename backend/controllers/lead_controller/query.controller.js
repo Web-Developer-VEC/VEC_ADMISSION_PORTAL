@@ -257,9 +257,72 @@ const getAllQueries = async (req, res) => {
   }
 };
 
+const getQueriesByEmail = async (req, res) => {
+  try {
+    const db = getDb();
+    const rawEmail =
+      req.query.email ||
+      req.params.email ||
+      req.body?.email ||
+      req.user?.email;
+
+    if (!rawEmail) {
+      console.error("[ERROR] Get queries by email: Email is required");
+      return res.status(400).json({ error: "Email is required" });
+    }
+
+    const cleanEmail = rawEmail.toString().toLowerCase().trim();
+    const queries = await db
+      .collection("Queries")
+      .find(
+        { email: cleanEmail },
+        {
+          projection: {
+            _id: 0,
+            queryId: 1,
+            category: 1,
+            subject: 1,
+            message: 1,
+            status: 1,
+            replies: 1,
+            createdAt: 1,
+          },
+        }
+      )
+      .sort({ updatedAt: -1 })
+      .toArray();
+
+    const formattedQueries = queries.map((q) => {
+      const item = {
+        queryNo: q.queryId,
+        type: q.category || "General",
+        subject: q.subject || "",
+        query: q.message || "",
+        status: q.status || "Open",
+      };
+
+      if (Array.isArray(q.replies) && q.replies.length > 0) {
+        item.replies = q.replies;
+      }
+
+      return item;
+    });
+
+    console.log(`[SUCCESS] Fetched ${formattedQueries.length} queries for ${cleanEmail}`);
+    return res.json(formattedQueries);
+  } catch (error) {
+    console.error("[ERROR] Failed to fetch queries by email:", error.message);
+    return res.status(500).json({
+      error: "Failed to fetch queries by email",
+      details: error.message,
+    });
+  }
+};
+
 module.exports = {
   createQuery,
   replyQuery,
   getSingleQuery,
   getAllQueries,
+  getQueriesByEmail,
 };
