@@ -1,3 +1,5 @@
+
+
 const KEY = "vecApplicationProgress";
 
 export const getProgress = () => {
