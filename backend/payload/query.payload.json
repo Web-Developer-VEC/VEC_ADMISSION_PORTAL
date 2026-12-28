@@ -1,0 +1,25 @@
+[{
+  "name": "Arun Kumar",
+  "email": "u.hemandkumaar@gmail.com",
+  "phone": "9876543210",
+  "category": "Documents",
+  "subject": "12th Marksheet Upload Issue",
+  "message": "I am unable to upload my 12th marksheet PDF in the application form."
+},
+{
+  "senderRole": "admin",
+  "senderName": "Admission Admin",
+  "senderEmail": "admin@vec.edu.in",
+  "reply": "Please ensure the file is in PDF, JPG, or PNG format under 5 MB and retry.",
+  "status": "Answered"
+},
+{
+  "queryId": "QRY202600001",
+  "senderRole": "lead",
+  "senderName": "Arun Kumar",
+  "senderEmail": "u.hemandkumaar@gmail.com",
+  "reply": "Uploaded the compressed PDF successfully. Thank you!",
+  "status": "Closed"
+}
+
+]
