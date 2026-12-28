@@ -11,6 +11,8 @@ const calenderRoutes = require("./lead_route/calender.route");
 const noteRoutes = require("./lead_route/note.route");
 
 router.use("/note", noteRoutes);
+
+
 router.use("/calender", calenderRoutes);
 router.use("/query", queryRoutes);
 router.use("/profile", profileRoutes);
