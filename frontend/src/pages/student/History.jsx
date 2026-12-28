@@ -106,10 +106,11 @@ export default function History() {
       <div className="comm-centered-container">
 
         {/* Page Header */}
+        {/* Page Header */}
         <header className="top-header">
           <div>
             <h1 className="page-title">
-              My Communications
+              My Communication
             </h1>
 
             <p className="welcome-text">
@@ -119,6 +120,15 @@ export default function History() {
               </span>
             </p>
           </div>
+
+          <button
+            type="button"
+            className="back-dashboard-btn"
+            onClick={() => navigate("/student")}
+          >
+            <span className="back-arrow">←</span>
+            <span>Go to Dashboard</span>
+          </button>
         </header>
 
         {/* Filter Bar */}
