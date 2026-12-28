@@ -101,7 +101,7 @@ const handleDownload = async () => {
         <div className={styles.topRow}>
           <div>
             <h1 className={styles.welcome}>
-              Welcome{" "}
+              Welcome{""}
               {data.name && <span className={styles.name}>{data.name}</span>}
             </h1>
             <p className={styles.sub}>Dashboard</p>
