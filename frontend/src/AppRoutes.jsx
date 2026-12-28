@@ -27,6 +27,16 @@ const AppRoutes = () => {
       <Route path="/student/history" element={<History />} />
       <Route path="/student/myqueries" element={<MyQueries />} />
       <Route path="/student/application" element={<ApplicationForm />} />
+      <Route path="/student/dashboard" element={<StudentDashboard/>} />
+
+
+
+      {/* </Route> */}
+
+      {/* Shared Staff + Admin routes */}
+      {/* <Route element={ <ProtectedRoute allowedRoles={["admin", "superadmin"]} />}> */}
+      {/* <Route path="/admin" element={<AdminDashboard />} /> */}
+      {/* </Route> */}
 
       <Route path="/admin/leadprofile" element={<LeadProfile/>}/>
       

@@ -22,6 +22,7 @@ const ALLOWED_ROOT_FIELDS = new Set([
   "academics",
   "preferences",
   "docs",
+  "notes",
   "statusUpdatedBy",
   "createdAt",
   "updatedAt",
@@ -267,10 +268,15 @@ const saveApplication = async (req, res) => {
       console.log(`[SUCCESS] Application ${applicationNo} (${status}) updated for:`, cleanEmail);
       return res.status(200).json({
         message: isDraft ? "Application saved (In Progress)" : "Application completed successfully",
-        data: { _id: existingApplication._id, ...applicationPayload },
+        data: {
+          _id: existingApplication._id,
+          ...applicationPayload,
+          notes: existingApplication.notes || [],
+        },
       });
     }
 
+    applicationPayload.notes = [];
     applicationPayload.createdAt = now;
     const result = await applicationsCollection.insertOne(applicationPayload);
 
@@ -310,13 +316,21 @@ const getApplicationByEmail = async (req, res) => {
       });
     }
 
+    const queryProjection = { ...projection };
+    const hasNotesProjection = Object.keys(queryProjection).some(
+      (key) => key === "notes" || key.startsWith("notes.")
+    );
+    if (!hasNotesProjection) {
+      queryProjection.notes = 1;
+    }
+
     const cleanEmail = rawEmail.toString().toLowerCase().trim();
     const [application, calender] = await Promise.all([
       mongoose.connection
         .collection("Applications")
         .findOne(
           { "personalDetails.basicInfo.email": cleanEmail },
-          { projection }
+          { projection: queryProjection }
         ),
       mongoose.connection
         .collection("CalenderEvents")
@@ -330,8 +344,12 @@ const getApplicationByEmail = async (req, res) => {
       return res.status(404).json({ error: "Application not found" });
     }
 
-    console.log("[SUCCESS] Fetched requested application fields and calender for:", cleanEmail);
-    return res.json({ ...application, calender });
+    console.log("[SUCCESS] Fetched requested application fields, notes, and calender for:", cleanEmail);
+    return res.json({
+      ...application,
+      notes: application.notes || [],
+      calender,
+    });
   } catch (error) {
     console.error("[ERROR] Failed to fetch application:", error.message);
     return res.status(500).json({
@@ -368,6 +386,13 @@ const getAllApplications = async (req, res) => {
       queryProjection["personalDetails.basicInfo.email"] = 1;
     }
 
+    const hasNotesProjection = Object.keys(queryProjection).some(
+      (key) => key === "notes" || key.startsWith("notes.")
+    );
+    if (!hasNotesProjection) {
+      queryProjection.notes = 1;
+    }
+
     const applications = await mongoose.connection
       .collection("Applications")
       .find(filter, { projection: queryProjection })
@@ -400,7 +425,11 @@ const getAllApplications = async (req, res) => {
 
     const enrichedApplications = applications.map((app) => {
       const leadEmail = app.personalDetails?.basicInfo?.email;
-      const result = { ...app, calender: calenderMap[leadEmail] || [] };
+      const result = {
+        ...app,
+        notes: app.notes || [],
+        calender: calenderMap[leadEmail] || [],
+      };
 
       if (!emailRequested && result.personalDetails?.basicInfo) {
         delete result.personalDetails.basicInfo.email;
@@ -416,7 +445,7 @@ const getAllApplications = async (req, res) => {
     });
 
     console.log(
-      `[SUCCESS] Fetched ${enrichedApplications.length} applications with lead calenders`
+      `[SUCCESS] Fetched ${enrichedApplications.length} applications with notes and lead calenders`
     );
     return res.json(enrichedApplications);
   } catch (error) {
