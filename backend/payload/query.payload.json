@@ -3,16 +3,25 @@
     "method": "POST",
     "endpoint": "/api/query/create",
     "aliases": ["/api/query"],
-    "required": ["email", "subject", "message"],
+    "contentType": "multipart/form-data (or application/json when no file is attached)",
+    "required": ["email", "queryCategory", "queryType", "message"],
+    "optional": ["attachment", "name", "phone", "subject"],
+    "attachmentRules": {
+      "fieldName": "attachment",
+      "allowedTypes": ["png", "jpeg", "jpg", "pdf"],
+      "allowedMimeTypes": ["image/png", "image/jpeg", "image/jpg", "application/pdf"],
+      "maxSizeMB": 5
+    },
     "body": {
-      "name": "Arun Kumar",
       "email": "u.hemandkumaar@gmail.com",
-      "phone": "9876543210",
-      "category": "Documents",
-      "subject": "12th Marksheet Upload Issue",
-      "message": "I am unable to upload my 12th marksheet PDF in the application form."
+      "queryCategory": "Documents",
+      "queryType": "Upload Issue",
+      "message": "I am unable to upload my 12th marksheet PDF in the application form.",
+      "attachment": "<optional file: png, jpeg, or pdf (max 5 MB)>"
     },
     "fieldAliases": {
+      "queryCategory": ["query_category", "category"],
+      "queryType": ["query_type", "type"],
       "message": ["description", "query"]
     }
   },
@@ -72,7 +81,8 @@
     "query": {
       "email": "u.hemandkumaar@gmail.com",
       "status": "Open",
-      "category": "Documents"
+      "queryCategory": "Documents",
+      "queryType": "Upload Issue"
     }
   },
   "getQueriesByEmail": {
