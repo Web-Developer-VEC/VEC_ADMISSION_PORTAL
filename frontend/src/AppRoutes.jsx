@@ -9,6 +9,7 @@ import StudentDashboard from "./pages/student/studentdashboard";
 import History from "./pages/student/History";
 import MyQueries from "./pages/student/MyQueries";
 import ApplicationForm from "./pages/student/ApplicationForm";
+import ApplicationManager from "./pages/admin/ApplicationManager";
 import StudentProfile from "./pages/student/StudentProfile";
 
 
@@ -21,6 +22,7 @@ const AppRoutes = () => {
       {/* Public route */}
       <Route path="/" element={<LandingPage />} />
 
+      <Route path="/admin/application-manager" element={<ApplicationManager />} />
       {/* Student routes */}
       {/* <Route element={<ProtectedRoute allowedRoles={["lead"]} />}> */}
       <Route path="/student" element={<StudentDashboard />} />
