@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, Columns3, Download, Flame, Inbox, Plus, Search, Users, X, Phone, Trash2, Megaphone, GraduationCap, UserRound, RotateCcw } from "lucide-react";
+import { CheckCircle2, ChevronDown, Columns3, Upload, Flame, Inbox, Plus, Search, Users, X, Phone, Trash2, Megaphone, GraduationCap, UserRound, RotateCcw } from "lucide-react";
 // import axios from "axios";
 
 /* Brand palette (light theme). `muted` is a darker gray used for small text so it passes contrast. */
@@ -25,19 +25,28 @@ const SCOPED_CSS = `
 .lm-filter-accent{position:absolute;left:15px;top:20px;bottom:20px;width:6px;border-radius:8px;background:#FDCC03}
 .lm-filter-search{min-width:0}
 .lm-filter-searchbox{position:relative;display:block}
-.lm-filter-searchbox input{height:42px;padding-left:44px;border-radius:12px;border-color:#D8D5D5;transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+.lm-filter-searchbox input{height:42px;padding-left:44px;border-radius:12px;border:1.5px solid #800000;transition:background-color .18s ease,box-shadow .18s ease}
 .lm-filter-searchbox>svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#800000}
 .lm-filter-item{min-width:0;border-left:1px solid #E8E4E4;padding-left:14px}
 .lm-filter-label{display:flex;align-items:center;gap:8px;margin:0 0 7px;color:#292323;font-size:13px;font-weight:650;white-space:nowrap}
 .lm-filter-label svg{color:#800000;flex-shrink:0}
 .lm-filter-item select{height:42px;border-radius:12px;border-color:#D8D5D5;padding-left:13px;transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
-.lm-filter-searchbox input:hover,.lm-filter-item select:hover{border-color:#B98282;background:#FFFAFA}
-.lm-filter-searchbox input:focus,.lm-filter-item select:focus{border-color:#800000;background:#FFFAFA;box-shadow:0 0 0 2px rgba(128,0,0,.09)}
+.lm-filter-searchbox input:hover{background:#EFEFEF}
+.lm-filter-searchbox input:focus{background:#F7F7F7;box-shadow:0 0 0 2px rgba(128,0,0,.12)}
+.lm-filter-item select:hover{border-color:#B98282;background:#FFFAFA}
+.lm-filter-item select:focus{border-color:#800000;background:#FFFAFA;box-shadow:0 0 0 2px rgba(128,0,0,.09)}
 .lm-clear-filter{height:42px;padding:0 16px;border:1px solid #800000;border-radius:12px;background:#fff;color:#800000;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:650;white-space:nowrap;transition:background .18s ease,color .18s ease,border-color .18s ease}
 .lm-clear-filter:hover{background:#F6E3E3;color:#800000;border-color:#800000}
 .lm-clear-filter:focus-visible{outline:2px solid #800000;outline-offset:2px}
+.lm-qv{display:inline-flex;align-items:center;gap:10px;margin-left:6px}
+.lm-qv-label{font-size:14px;color:#666;white-space:nowrap}
+.lm-qv-wrap{position:relative;display:inline-block;border-bottom:2px solid #800000}
+.lm-qv-select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#800000;font-size:14px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:6px 26px 6px 4px;cursor:pointer;border-radius:4px 4px 0 0;transition:background-color .18s ease}
+.lm-qv-select:hover{background:#EFEFEF}
+.lm-qv-select:focus-visible{outline:2px solid #800000;outline-offset:2px}
+.lm-qv-wrap svg{position:absolute;right:4px;top:50%;transform:translateY(-50%);color:#800000;pointer-events:none}
 @media(max-width:1100px){.lm-filter-layout{grid-template-columns:repeat(2,minmax(0,1fr))}.lm-filter-search{grid-column:1/-1}.lm-filter-item{border-left:0;padding-left:0}.lm-clear-filter{justify-self:start}}
-@media(max-width:640px){.lm-filters{padding:16px 12px 14px 25px}.lm-filter-layout{grid-template-columns:1fr;gap:12px}.lm-filter-search{grid-column:auto}.lm-filter-item{padding-left:0}.lm-clear-filter{width:100%}.lm-filter-accent{left:10px;top:18px;bottom:18px;width:5px}}
+@media(max-width:640px){.lm-filters{padding:16px 12px 14px 25px}.lm-filter-layout{grid-template-columns:1fr;gap:12px}.lm-filter-search{grid-column:auto}.lm-filter-item{padding-left:0}.lm-clear-filter{width:100%}.lm-filter-accent{left:10px;top:18px;bottom:18px;width:5px}.lm-qv{margin-left:0}}
 @media(min-width:768px){.lm{padding:28px 32px 56px}}
 .lm-card{padding:16px;border-radius:10px}
 .lm-stat{padding:14px 16px;border-radius:12px}
@@ -216,6 +225,7 @@ const LeadsDetails = ({ onAddLead = () => {} }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [view, setView] = useState("table");
   const [tab, setTab] = useState("all");
+  const [year, setYear] = useState("all");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ stage: "", campaign: "", course: "", owner: "" });
   const [selected, setSelected] = useState(new Set());
@@ -234,6 +244,8 @@ const LeadsDetails = ({ onAddLead = () => {} }) => {
   useEffect(() => {
     fetchLeads().then((d) => {
       setLeads(d);
+      const latest = Math.max(...d.map((l) => new Date(l.date).getFullYear()));
+      if (Number.isFinite(latest)) setYear(String(latest));
       setLoading(false);
     });
   }, []);
@@ -264,6 +276,16 @@ const LeadsDetails = ({ onAddLead = () => {} }) => {
     [availableColumns, visibleKeys]
   );
 
+  /* Quick view: year wise. Years come from the lead dates, newest first. */
+  const years = useMemo(
+    () => [...new Set(leads.map((l) => new Date(l.date).getFullYear()))].sort((a, b) => b - a),
+    [leads]
+  );
+  const yearLeads = useMemo(
+    () => (year === "all" ? leads : leads.filter((l) => String(new Date(l.date).getFullYear()) === year)),
+    [leads, year]
+  );
+
   const filterDefs = [
     { key: "stage", label: "Lead Stage", options: STAGES },
     { key: "campaign", label: "Campaign Source", options: unique(leads.map((l) => l.campaign).filter(Boolean)) },
@@ -273,39 +295,39 @@ const LeadsDetails = ({ onAddLead = () => {} }) => {
 
   const stageCounts = useMemo(() => {
     const c = {};
-    STAGES.forEach((s) => (c[s] = leads.filter((l) => l.stage === s).length));
+    STAGES.forEach((s) => (c[s] = yearLeads.filter((l) => l.stage === s).length));
     return c;
-  }, [leads]);
+  }, [yearLeads]);
 
   const tabCounts = useMemo(() => {
     const c = {};
-    TABS.forEach((t) => (c[t.key] = leads.filter(t.match).length));
+    TABS.forEach((t) => (c[t.key] = yearLeads.filter(t.match).length));
     return c;
-  }, [leads]);
+  }, [yearLeads]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const inTab = TABS.find((t) => t.key === tab).match;
-    return leads.filter(
+    return yearLeads.filter(
       (l) =>
         justChanged.has(l.id) ||
         (inTab(l) &&
           Object.entries(filters).every(([k, v]) => !v || l[k] === v) &&
           (!q || [l.name, l.mobile, l.email, l.remark].some((v) => String(v ?? "").toLowerCase().includes(q))))
     );
-  }, [leads, tab, search, filters, justChanged]);
+  }, [yearLeads, tab, search, filters, justChanged]);
 
   const rows = filtered.slice(0, shown);
   const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
   const hasFilters = search || Object.values(filters).some(Boolean);
 
   /* Summary cards. Plain numbers and short text, no graphs. */
-  const total = leads.length;
+  const total = yearLeads.length;
   const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
   const newCount = stageCounts.New ?? 0;
   const hotCount = stageCounts.Hot ?? 0;
   const submittedCount = stageCounts.Submitted ?? 0;
-  
+
   const resetPaging = () => setShown(pageSize);
   const setFilter = (k, v) => {
     setFilters((p) => ({ ...p, [k]: v }));
@@ -369,11 +391,12 @@ const LeadsDetails = ({ onAddLead = () => {} }) => {
     dismissToast();
   };
 
-  /* Exports the leads that match the current tab, filters and search, using the visible columns. */
+  /* Exports only the selected leads. With nothing selected it falls back to the leads that match the current tab, filters and search. Uses the visible columns. */
   const exportCsv = () => {
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const head = visibleColumns.map((c) => esc(c.label)).join(",");
-    const body = filtered
+    const source = selected.size > 0 ? leads.filter((l) => selected.has(l.id)) : filtered;
+    const body = source
       .map((l) => visibleColumns.map((c) => esc(c.key === "date" ? formatDate(l.date) : l[c.key])).join(","))
       .join("\n");
     const url = URL.createObjectURL(new Blob([`${head}\n${body}`], { type: "text/csv;charset=utf-8;" }));
@@ -482,7 +505,7 @@ const LeadsDetails = ({ onAddLead = () => {} }) => {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-bold text-[color:var(--accent)] md:text-[30px]">Lead Manager</h1>
               <span
                 className="lm-chip rounded-full text-xs font-semibold md:text-sm"
@@ -490,17 +513,38 @@ const LeadsDetails = ({ onAddLead = () => {} }) => {
               >
                 {loading ? "-" : total} leads
               </span>
+
+              {/* Quick view: year wise */}
+              <div className="lm-qv">
+                <label htmlFor="quick-view-year" className="lm-qv-label">Quick View :</label>
+                <span className="lm-qv-wrap">
+                  <select
+                    id="quick-view-year"
+                    className="lm-qv-select"
+                    value={year}
+                    onChange={(e) => {
+                      setYear(e.target.value);
+                      setJustChanged(new Set());
+                      resetPaging();
+                    }}
+                  >
+                    {years.map((y) => (
+                      <option key={y} value={String(y)}>{y}</option>
+                    ))}
+                    <option value="all">All years</option>
+                  </select>
+                  <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
+                </span>
+              </div>
             </div>
             <div className="h-1 w-14 rounded-sm bg-[color:var(--gold)]" />
-            <p className="lm-mt-sm text-sm text-[color:var(--muted)] md:text-base">
-              Track every enquiry from first call to enrolment
-            </p>
+            
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={exportCsv} className={`${outlineBtn} lm-btn-lg inline-flex items-center gap-2`}>
-              <Download size={18} />
-              Export
+              <Upload size={18} />
+              {selected.size > 0 ? `Export selected (${selected.size})` : "Export"}
             </button>
             <button
               type="button"
