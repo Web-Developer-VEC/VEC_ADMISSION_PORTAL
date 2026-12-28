@@ -9,6 +9,11 @@ const {
   getApplicationStatus,
   updateApplicationStatus,
 } = require("../../controllers/lead_controller/application.controller");
+const {
+  addNote,
+  getNotes,
+  deleteNote,
+} = require("../../controllers/lead_controller/note.controller");
 
 router.post("/save", uploadApplicationDocs, saveApplication);
 router.get("/get_by_email", getApplicationByEmail);
@@ -20,5 +25,10 @@ router.patch("/status", verifyToken, authorizeRoles("admin", "superadmin"), upda
 router.put("/status", verifyToken, authorizeRoles("admin", "superadmin"), updateApplicationStatus);
 router.patch("/status/:id", verifyToken, authorizeRoles("admin", "superadmin"), updateApplicationStatus);
 router.put("/status/:id", verifyToken, authorizeRoles("admin", "superadmin"), updateApplicationStatus);
+router.post("/note", verifyToken, authorizeRoles("admin", "superadmin"), addNote);
+router.post("/note/:id", verifyToken, authorizeRoles("admin", "superadmin"), addNote);
+router.get("/note", verifyToken, authorizeRoles("admin", "superadmin"), getNotes);
+router.get("/note/:id", verifyToken, authorizeRoles("admin", "superadmin"), getNotes);
+router.delete("/note/:id/:noteId", verifyToken, authorizeRoles("admin", "superadmin"), deleteNote);
 
 module.exports = router;
