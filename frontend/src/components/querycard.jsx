@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
-
+import { useAuth } from "../context/AuthContext";
 const TYPES = ["Admission Query", "General Query"];
 const ADMISSION_CATEGORIES = [
   "Course Details",
@@ -56,6 +56,8 @@ function QueryPopup({ onClose, onSubmit, onMyQueries }) {
   const [category, setCategory] = useState("");
   const fileInput = useRef(null);
   const nameInput = useRef(null);
+  const { user } = useAuth();
+  // console.log("Logged-in User:", user);
 
   useEffect(() => {
     nameInput.current?.focus();

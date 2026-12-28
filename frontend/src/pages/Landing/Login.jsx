@@ -7,6 +7,7 @@ import {
     getCities,
     getCourses
 } from "../../services/registrationService";
+import { useAuth } from "../../context/AuthContext";
 import { Turnstile } from "@marsidev/react-turnstile";
 import tnea from "../../assets/tnea.png";
 import {
@@ -21,6 +22,7 @@ export default function FormSection() {
     const [name, setName] = useState("");
     const [registerLoading, setRegisterLoading] = useState(false);
     const navigate = useNavigate();
+    const { login } = useAuth();
 
     // Registration dropdown data
     const [states, setStates] = useState([]);
@@ -66,27 +68,33 @@ export default function FormSection() {
         password.length > 0 && password === confirmPassword;
 
     const handleLoginSuccess = (data) => {
-        const role = (data.role || data.user?.role || "").toLowerCase();
+    const role = (data.role || data.user?.role || "").toLowerCase();
 
-        if (!data.token || !role) {
-            setLoginMessage("Invalid login response.");
-            return;
-        }
+    if (!data.token || !role || !data.user) {
+        setLoginMessage("Invalid login response.");
+        return;
+    }
 
-        if (!["lead", "admin", "superadmin"].includes(role)) {
-            setLoginMessage("Unauthorized account role.");
-            return;
-        }
+    if (!["lead", "admin", "superadmin"].includes(role)) {
+        setLoginMessage("Unauthorized account role.");
+        return;
+    }
 
-        sessionStorage.setItem("accessToken", data.token);
-        sessionStorage.setItem("role", role);
+    // Store user details in AuthContext
+    login({
+        ...data.user,
+        role: role
+    });
+    console.log("LOGIN RESPONSE:", data);
+    sessionStorage.setItem("accessToken", data.token);
+    sessionStorage.setItem("role", role);
 
-        if (role === "lead") {
-            navigate("/student", { replace: true });
-        } else {
-            navigate("/admin", { replace: true });
-        }
-    };
+    if (role === "lead") {
+        navigate("/student", { replace: true });
+    } else {
+        navigate("/admin", { replace: true });
+    }
+};
 
     const handlePasswordLogin = async (e) => {
         e.preventDefault();
