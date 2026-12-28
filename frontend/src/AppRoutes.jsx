@@ -10,6 +10,8 @@ import History from "./pages/student/History";
 import MyQueries from "./pages/student/MyQueries";
 import ApplicationForm from "./pages/student/ApplicationForm";
 import StudentProfile from "./pages/student/StudentProfile";
+import LeadsDetails from "./pages/admin/LeadsDetails";
+
 
 const AppRoutes = () => {
   return (
