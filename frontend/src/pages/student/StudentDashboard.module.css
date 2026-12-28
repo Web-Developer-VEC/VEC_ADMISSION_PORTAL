@@ -1,18 +1,25 @@
-.page {
-  /* change this to your header's real height (logo + yellow line) */
-  --header-h: 175px;
 
-  min-height: 100vh;
+.page {
+  --header-h: 150px;
+
+  width: 100%;
+  height: calc(100vh - var(--header-h));
+  min-height: 0;
+  box-sizing: border-box;
+
   background: #f5f5f5;
   font-family: "Inter", sans-serif;
   color: #000;
-  box-sizing: border-box;
-  padding: calc(var(--header-h) + 4vh) 6vw 4vh;
+
+  padding: 35px 6vw 25px;
+  overflow: hidden;
 }
 
 .container {
+  width: 100%;
   max-width: 1100px;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 /* Top row */
@@ -21,7 +28,7 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  margin-bottom: 4vh;
+  margin-bottom: 30px;
 }
 
 .welcome {
@@ -45,6 +52,7 @@
   color: #666;
 }
 
+/* Application button */
 .formBtn {
   display: inline-flex;
   align-items: center;
@@ -68,25 +76,29 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
-/* Card */
+/* Main card */
 .card {
   display: flex;
+  width: 100%;
   background: #fff;
   border-radius: 16px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .left {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: 32px 40px;
+  padding: 28px 40px;
+  box-sizing: border-box;
 }
 
 .downloadWrap {
   margin-top: auto;
-  padding-top: 32px;
+  padding-top: 28px;
 }
 
 .downloadBtn {
@@ -113,24 +125,28 @@
   cursor: not-allowed;
 }
 
+/* Right section */
 .right {
-  width: 320px;
-  padding: 32px 36px;
+  flex: 0 0 320px;
+  padding: 28px 30px;
   border-left: 1px solid #e6e6e6;
+  box-sizing: border-box;
 }
 
 .cardTitle {
   margin: 0;
   font-size: 1.35rem;
   font-weight: 600;
+  color: #804000;
 }
 
 .divider {
   border: none;
   border-top: 1px solid #e6e6e6;
-  margin: 20px 0 24px;
+  margin: 18px 0 22px;
 }
 
+/* Application details */
 .details {
   display: flex;
   gap: 15%;
@@ -152,7 +168,7 @@
 /* Enrolment journey */
 .journey {
   list-style: none;
-  margin: 24px 0 0;
+  margin: 22px 0 0;
   padding: 0;
 }
 
@@ -161,14 +177,14 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding-bottom: 22px;
+  padding-bottom: 18px;
 }
 
 .step:last-child {
   padding-bottom: 0;
 }
 
-/* connector line between circles */
+/* Connector line */
 .step:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -183,6 +199,7 @@
   background: #1a7f4b;
 }
 
+/* Circle */
 .circle {
   width: 22px;
   height: 22px;
@@ -193,6 +210,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .dot {
@@ -202,6 +220,7 @@
   background: #bdbdbd;
 }
 
+/* Status pill */
 .pill {
   background: #e4e4e4;
   color: #666;
@@ -209,9 +228,10 @@
   font-weight: 600;
   padding: 8px 16px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
-/* completed = green */
+/* Completed stages */
 .done .circle {
   border-color: #1a7f4b;
 }
@@ -227,14 +247,20 @@
 
 /* Responsive */
 @media (max-width: 800px) {
-  .card {
-    flex-direction: column;
+  .page {
+    height: auto;
+    min-height: calc(100vh - var(--header-h));
+    overflow: visible;
+    padding: 25px 5vw;
   }
 
-  .right {
-    width: auto;
-    border-left: none;
-    border-top: 1px solid #e6e6e6;
+  .topRow {
+    flex-direction: column;
+    margin-bottom: 25px;
+  }
+
+  .card {
+    flex-direction: column;
   }
 
   .left,
@@ -242,7 +268,31 @@
     padding: 24px;
   }
 
+  .right {
+    flex: auto;
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid #e6e6e6;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 801px) {
+  .page {
+    padding-top: 20px;
+    padding-bottom: 15px;
+  }
+
   .topRow {
-    flex-direction: column;
+    margin-bottom: 18px;
+  }
+
+  .left,
+  .right {
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+
+  .step {
+    padding-bottom: 12px;
   }
 }
