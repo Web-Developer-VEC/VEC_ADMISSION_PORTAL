@@ -938,7 +938,7 @@ const ApplicationManager = () => {
                 <th>{renderSort("Registered Email", "email")}</th>
                 <th>{renderSort("Registered Mobile", "mobile")}</th>
                 <th>{renderSort("Form Status", "status")}</th>
-                <th>Actions</th>
+                <th>Details</th>
               </tr>
             </thead>
 

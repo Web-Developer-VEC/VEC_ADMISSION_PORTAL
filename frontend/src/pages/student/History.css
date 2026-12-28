@@ -1190,4 +1190,47 @@ body {
     height: 15px;
   }
 }
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
 
+.back-dashboard-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 18px;
+  background: #ffffff;
+  color: #713d16;
+  border: 1px solid #e5b900;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.back-dashboard-btn:hover {
+  background: #ffcc00;
+  border-color: #ffcc00;
+  color: #442608;
+}
+
+.back-arrow {
+  font-size: 19px;
+  line-height: 1;
+}
+
+@media (max-width: 480px) {
+  .top-header {
+    align-items: flex-start;
+  }
+
+  .back-dashboard-btn {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+}
