@@ -859,11 +859,11 @@ function App() {
                   </div>
 
                   <div className="hidden sm:block">
-                    <p className="whitespace-nowrap text-[11px] font-semibold text-gray-800">
+                    <p className="whitespace-nowrap text-[15.5px] font-semibold text-gray-800">
                       {item}
                     </p>
 
-                    <p className="text-[9px] text-gray-500">
+                    <p className="text-[11px] text-gray-500">
                       {index < step
                         ? "Completed"
                         : index === step
@@ -892,7 +892,7 @@ function App() {
           </div>
 
           <div className="sm:hidden" style={{ marginTop: "8px" }}>
-            <p className="text-[11px] font-semibold text-[#A51C30]">
+            <p className="text-[15.5px] font-semibold text-[#A51C30]">
               Step {step + 1} of 4: {steps[step]}
             </p>
           </div>
