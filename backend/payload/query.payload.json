@@ -1,25 +1,89 @@
-[{
-  "name": "Arun Kumar",
-  "email": "u.hemandkumaar@gmail.com",
-  "phone": "9876543210",
-  "category": "Documents",
-  "subject": "12th Marksheet Upload Issue",
-  "message": "I am unable to upload my 12th marksheet PDF in the application form."
-},
 {
-  "senderRole": "admin",
-  "senderName": "Admission Admin",
-  "senderEmail": "admin@vec.edu.in",
-  "reply": "Please ensure the file is in PDF, JPG, or PNG format under 5 MB and retry.",
-  "status": "Answered"
-},
-{
-  "queryId": "QRY202600001",
-  "senderRole": "lead",
-  "senderName": "Arun Kumar",
-  "senderEmail": "u.hemandkumaar@gmail.com",
-  "reply": "Uploaded the compressed PDF successfully. Thank you!",
-  "status": "Closed"
+  "createQuery": {
+    "method": "POST",
+    "endpoint": "/api/query/create",
+    "aliases": ["/api/query"],
+    "required": ["email", "subject", "message"],
+    "body": {
+      "name": "Arun Kumar",
+      "email": "u.hemandkumaar@gmail.com",
+      "phone": "9876543210",
+      "category": "Documents",
+      "subject": "12th Marksheet Upload Issue",
+      "message": "I am unable to upload my 12th marksheet PDF in the application form."
+    },
+    "fieldAliases": {
+      "message": ["description", "query"]
+    }
+  },
+  "replyQueryAdmin": {
+    "method": "POST",
+    "endpoint": "/api/query/reply/QRY202600001",
+    "aliases": [
+      "PUT /api/query/reply/:id",
+      "POST /api/query/:id/reply",
+      "PUT /api/query/:id/reply",
+      "POST /api/query/reply"
+    ],
+    "required": ["id (param or body id/_id/queryId)", "reply"],
+    "validStatuses": ["Open", "Answered", "Closed"],
+    "body": {
+      "senderRole": "admin",
+      "senderName": "Admission Admin",
+      "senderEmail": "admin@vec.edu.in",
+      "reply": "Please ensure the file is in PDF, JPG, or PNG format under 5 MB and retry.",
+      "status": "Answered"
+    },
+    "fieldAliases": {
+      "reply": ["message", "replyMessage", "text", "response"]
+    }
+  },
+  "replyQueryLead": {
+    "method": "POST",
+    "endpoint": "/api/query/reply",
+    "aliases": [
+      "POST /api/query/reply/:id",
+      "PUT /api/query/reply/:id",
+      "POST /api/query/:id/reply",
+      "PUT /api/query/:id/reply"
+    ],
+    "required": ["queryId (or param :id / body id / _id)", "reply"],
+    "validStatuses": ["Open", "Answered", "Closed"],
+    "body": {
+      "queryId": "QRY202600001",
+      "senderRole": "lead",
+      "senderName": "Arun Kumar",
+      "senderEmail": "u.hemandkumaar@gmail.com",
+      "reply": "Uploaded the compressed PDF successfully. Thank you!",
+      "status": "Closed"
+    }
+  },
+  "getSingleQuery": {
+    "method": "GET",
+    "endpoint": "/api/query/QRY202600001",
+    "query": {
+      "id": "QRY202600001",
+      "queryId": "QRY202600001"
+    }
+  },
+  "getAllQueries": {
+    "method": "GET",
+    "endpoint": "/api/query",
+    "query": {
+      "email": "u.hemandkumaar@gmail.com",
+      "status": "Open",
+      "category": "Documents"
+    }
+  },
+  "getQueriesByEmail": {
+    "method": "GET",
+    "endpoint": "/api/query/lead?email=u.hemandkumaar@gmail.com",
+    "aliases": [
+      "GET /api/query/by-email?email=u.hemandkumaar@gmail.com",
+      "GET /api/query/by-email/u.hemandkumaar@gmail.com"
+    ],
+    "body": {
+      "email": "u.hemandkumaar@gmail.com"
+    }
+  }
 }
-
-]
