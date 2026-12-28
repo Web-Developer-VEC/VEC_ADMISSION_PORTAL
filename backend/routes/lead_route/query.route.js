@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const { uploadQueryAttachment } = require("../../middleware/upload.middleware");
 const {
   createQuery,
   replyQuery,
@@ -8,8 +9,8 @@ const {
   getQueriesByEmail,
 } = require("../../controllers/lead_controller/query.controller");
 
-router.post("/create", createQuery);
-router.post("/", createQuery);
+router.post("/create", uploadQueryAttachment, createQuery);
+router.post("/", uploadQueryAttachment, createQuery);
 router.post("/reply", replyQuery);
 router.post("/reply/:id", replyQuery);
 router.put("/reply/:id", replyQuery);
