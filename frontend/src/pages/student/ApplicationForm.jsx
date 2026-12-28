@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../../api/api";
 import Swal from "sweetalert2";
 import styles from "./ApplicationForm.module.css";
-
-const API_URL = "http://localhost:5000/api/application/save";
 
 const steps = ["Personal", "Academics", "Preferences", "Documents"];
 
@@ -764,7 +762,10 @@ function App() {
       }
 
       // Send to backend
-      const response = await axios.post(API_URL, formData);
+      const response = await api.post(
+        "/api/application/save",
+        formData
+      );
 
       console.log("Backend response:", response.data);
 
