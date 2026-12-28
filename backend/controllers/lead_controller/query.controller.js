@@ -1,6 +1,8 @@
 const { mongoose } = require("../../config/db");
+const { uploadFileToS3 } = require("../../config/aws");
 
 const VALID_STATUSES = ["Open", "Answered", "Closed"];
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 let isQueryIndexReady = false;
 
 const getDb = () => {
@@ -47,18 +49,46 @@ const buildQueryFilter = (id) => {
 const createQuery = async (req, res) => {
   try {
     const db = getDb();
-    const email = req.body.email || req.user?.email;
-    const { name, phone, category = "General", subject } = req.body;
-    const message = req.body.message || req.body.description || req.body.query;
+    const body = req.body || {};
 
-    if (!email || !subject || !message) {
-      console.error("[ERROR] Create query: Missing email, subject, or message");
+    const rawEmail = body.email || req.user?.email;
+    const rawQueryCategory = body.queryCategory || body.query_category || body.category;
+    const rawQueryType = body.queryType || body.query_type || body.type;
+    const rawMessage = body.message || body.description || body.query;
+    const rawSubject = body.subject;
+    const { name, phone } = body;
+
+    const missingFields = [];
+    if (!rawEmail || !rawEmail.toString().trim()) missingFields.push("email");
+    if (!rawQueryCategory || !rawQueryCategory.toString().trim()) missingFields.push("queryCategory");
+    if (!rawQueryType || !rawQueryType.toString().trim()) missingFields.push("queryType");
+    if (!rawMessage || !rawMessage.toString().trim()) missingFields.push("message");
+
+    if (missingFields.length > 0) {
+      console.error("[ERROR] Create query: Missing required fields ->", missingFields.join(", "));
       return res.status(400).json({
-        error: "email, subject, and message are required",
+        error: `Required fields missing: ${missingFields.join(", ")}`,
       });
     }
 
-    const cleanEmail = email.toString().toLowerCase().trim();
+    const cleanEmail = rawEmail.toString().toLowerCase().trim();
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      console.error("[ERROR] Create query: Invalid email ->", cleanEmail);
+      return res.status(400).json({ error: "Invalid email format" });
+    }
+
+    const queryCategory = rawQueryCategory.toString().trim();
+    const queryType = rawQueryType.toString().trim();
+    const message = rawMessage.toString().trim();
+
+    let attachment = null;
+    if (req.file) {
+      const s3Folder = `queries/${cleanEmail.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      attachment = await uploadFileToS3(req.file, s3Folder);
+    } else if (typeof body.attachment === "string" && body.attachment.trim() !== "") {
+      attachment = body.attachment.trim();
+    }
+
     const usersCollection = db.collection("Users");
     const queriesCollection = db.collection("Queries");
 
@@ -72,9 +102,11 @@ const createQuery = async (req, res) => {
       name: (name || user?.name || "").toString().trim(),
       email: cleanEmail,
       phone: (phone || user?.phone || "").toString().trim(),
-      category: category.toString().trim(),
-      subject: subject.toString().trim(),
-      message: message.toString().trim(),
+      queryCategory,
+      queryType,
+      subject: rawSubject ? rawSubject.toString().trim() : "",
+      message,
+      attachment,
       status: "Open",
       replies: [],
       createdAt: now,
@@ -236,8 +268,15 @@ const getAllQueries = async (req, res) => {
       filter.status = req.query.status.toString().trim();
     }
 
-    if (req.query.category) {
-      filter.category = req.query.category.toString().trim();
+    const requestedCategory = req.query.queryCategory || req.query.category;
+    if (requestedCategory) {
+      const cleanCategory = requestedCategory.toString().trim();
+      filter.$or = [{ queryCategory: cleanCategory }, { category: cleanCategory }];
+    }
+
+    const requestedType = req.query.queryType || req.query.type;
+    if (requestedType) {
+      filter.queryType = requestedType.toString().trim();
     }
 
     const queries = await db
@@ -257,9 +296,77 @@ const getAllQueries = async (req, res) => {
   }
 };
 
+const getQueriesByEmail = async (req, res) => {
+  try {
+    const db = getDb();
+    const rawEmail =
+      req.query.email ||
+      req.params.email ||
+      req.body?.email ||
+      req.user?.email;
+
+    if (!rawEmail) {
+      console.error("[ERROR] Get queries by email: Email is required");
+      return res.status(400).json({ error: "Email is required" });
+    }
+
+    const cleanEmail = rawEmail.toString().toLowerCase().trim();
+    const queries = await db
+      .collection("Queries")
+      .find(
+        { email: cleanEmail },
+        {
+          projection: {
+            _id: 0,
+            queryId: 1,
+            queryCategory: 1,
+            category: 1,
+            queryType: 1,
+            subject: 1,
+            message: 1,
+            attachment: 1,
+            status: 1,
+            replies: 1,
+            createdAt: 1,
+          },
+        }
+      )
+      .sort({ updatedAt: -1 })
+      .toArray();
+
+    const formattedQueries = queries.map((q) => {
+      const item = {
+        queryNo: q.queryId,
+        queryCategory: q.queryCategory || q.category || "General",
+        queryType: q.queryType || "",
+        subject: q.subject || "",
+        message: q.message || "",
+        attachment: q.attachment || null,
+        status: q.status || "Open",
+      };
+
+      if (Array.isArray(q.replies) && q.replies.length > 0) {
+        item.replies = q.replies;
+      }
+
+      return item;
+    });
+
+    console.log(`[SUCCESS] Fetched ${formattedQueries.length} queries for ${cleanEmail}`);
+    return res.json(formattedQueries);
+  } catch (error) {
+    console.error("[ERROR] Failed to fetch queries by email:", error.message);
+    return res.status(500).json({
+      error: "Failed to fetch queries by email",
+      details: error.message,
+    });
+  }
+};
+
 module.exports = {
   createQuery,
   replyQuery,
   getSingleQuery,
   getAllQueries,
+  getQueriesByEmail,
 };

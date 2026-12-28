@@ -1,5 +1,6 @@
 const { mongoose } = require("../../config/db");
 const { uploadFileToS3 } = require("../../config/aws");
+const { generateApplicationPdf } = require("../../services/applicationPdf.service");
 
 const DOC_FIELDS = [
   "aadhaarCard",
@@ -592,10 +593,66 @@ const updateApplicationStatus = async (req, res) => {
   }
 };
 
+const downloadApplicationPdf = async (req, res) => {
+  try {
+    const filter = buildApplicationFilter({
+      id: req.params.id || req.query.id || req.body?.id,
+      applicationNo: req.query.applicationNo || req.body?.applicationNo,
+      email:
+        req.query.email ||
+        req.query.gmail ||
+        req.body?.email ||
+        req.body?.gmail ||
+        req.user?.email,
+    });
+
+    if (!filter) {
+      console.error("[ERROR] Download application PDF: Missing id, applicationNo, or email");
+      return res.status(400).json({
+        error: "Provide applicationNo, id, or email to download the application form",
+      });
+    }
+
+    const application = await mongoose.connection
+      .collection("Applications")
+      .findOne(filter);
+
+    if (!application) {
+      console.error("[ERROR] Download application PDF: Application not found ->", filter);
+      return res.status(404).json({ error: "Application not found" });
+    }
+
+    const pdfBuffer = await generateApplicationPdf(application);
+    const rawAppNo = application.applicationNo || application._id?.toString() || "application";
+    const safeFileName = `Application_${rawAppNo.toString().replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
+    const isInline =
+      req.query.inline === "true" ||
+      req.query.inline === "1" ||
+      req.query.mode === "preview";
+    const disposition = isInline ? "inline" : "attachment";
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `${disposition}; filename="${safeFileName}"`);
+    res.setHeader("Content-Length", pdfBuffer.length);
+
+    console.log(
+      `[SUCCESS] Generated PDF (${pdfBuffer.length} bytes) for ${application.applicationNo || application._id}`
+    );
+    return res.status(200).send(pdfBuffer);
+  } catch (error) {
+    console.error("[ERROR] Failed to generate application PDF:", error.message);
+    return res.status(500).json({
+      error: "Failed to generate application PDF",
+      details: error.message,
+    });
+  }
+};
+
 module.exports = {
   saveApplication,
   getApplicationByEmail,
   getAllApplications,
   getApplicationStatus,
   updateApplicationStatus,
+  downloadApplicationPdf,
 };
