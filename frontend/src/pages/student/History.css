@@ -1202,7 +1202,7 @@ body {
   align-items: center;
   gap: 9px;
   padding: 11px 18px;
-  background: #ffffff;
+  background: #ffcc00;
   color: #713d16;
   border: 1px solid #e5b900;
   border-radius: 8px;
@@ -1214,9 +1214,9 @@ body {
 }
 
 .back-dashboard-btn:hover {
-  background: #ffcc00;
-  border-color: #ffcc00;
-  color: #442608;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--primary);
 }
 
 .back-arrow {
