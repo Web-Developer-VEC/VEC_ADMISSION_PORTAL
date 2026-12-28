@@ -311,20 +311,27 @@ const getApplicationByEmail = async (req, res) => {
     }
 
     const cleanEmail = rawEmail.toString().toLowerCase().trim();
-    const application = await mongoose.connection
-      .collection("Applications")
-      .findOne(
-        { "personalDetails.basicInfo.email": cleanEmail },
-        { projection }
-      );
+    const [application, calender] = await Promise.all([
+      mongoose.connection
+        .collection("Applications")
+        .findOne(
+          { "personalDetails.basicInfo.email": cleanEmail },
+          { projection }
+        ),
+      mongoose.connection
+        .collection("CalenderEvents")
+        .find({ email: cleanEmail })
+        .sort({ date: 1, time: 1 })
+        .toArray(),
+    ]);
 
     if (!application) {
       console.error("[ERROR] Application not found for:", cleanEmail);
       return res.status(404).json({ error: "Application not found" });
     }
 
-    console.log("[SUCCESS] Fetched requested application fields for:", cleanEmail);
-    return res.json(application);
+    console.log("[SUCCESS] Fetched requested application fields and calender for:", cleanEmail);
+    return res.json({ ...application, calender });
   } catch (error) {
     console.error("[ERROR] Failed to fetch application:", error.message);
     return res.status(500).json({
@@ -350,14 +357,68 @@ const getAllApplications = async (req, res) => {
       filter.status = normalizeStatus(status) || status.toString().trim();
     }
 
+    const emailRequested = Boolean(
+      projection.personalDetails ||
+        projection["personalDetails.basicInfo"] ||
+        projection["personalDetails.basicInfo.email"]
+    );
+
+    const queryProjection = { ...projection };
+    if (!emailRequested) {
+      queryProjection["personalDetails.basicInfo.email"] = 1;
+    }
+
     const applications = await mongoose.connection
       .collection("Applications")
-      .find(filter, { projection })
+      .find(filter, { projection: queryProjection })
       .sort({ updatedAt: -1 })
       .toArray();
 
-    console.log(`[SUCCESS] Fetched ${applications.length} applications (selected fields only)`);
-    return res.json(applications);
+    const emails = [
+      ...new Set(
+        applications
+          .map((app) => app.personalDetails?.basicInfo?.email)
+          .filter(Boolean)
+      ),
+    ];
+
+    const calenderMap = {};
+    if (emails.length > 0) {
+      const allEvents = await mongoose.connection
+        .collection("CalenderEvents")
+        .find({ email: { $in: emails } })
+        .sort({ date: 1, time: 1 })
+        .toArray();
+
+      for (const event of allEvents) {
+        if (!calenderMap[event.email]) {
+          calenderMap[event.email] = [];
+        }
+        calenderMap[event.email].push(event);
+      }
+    }
+
+    const enrichedApplications = applications.map((app) => {
+      const leadEmail = app.personalDetails?.basicInfo?.email;
+      const result = { ...app, calender: calenderMap[leadEmail] || [] };
+
+      if (!emailRequested && result.personalDetails?.basicInfo) {
+        delete result.personalDetails.basicInfo.email;
+        if (Object.keys(result.personalDetails.basicInfo).length === 0) {
+          delete result.personalDetails.basicInfo;
+        }
+        if (Object.keys(result.personalDetails).length === 0) {
+          delete result.personalDetails;
+        }
+      }
+
+      return result;
+    });
+
+    console.log(
+      `[SUCCESS] Fetched ${enrichedApplications.length} applications with lead calenders`
+    );
+    return res.json(enrichedApplications);
   } catch (error) {
     console.error("[ERROR] Failed to fetch applications:", error.message);
     return res.status(500).json({

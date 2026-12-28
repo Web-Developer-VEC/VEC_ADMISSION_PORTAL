@@ -3,13 +3,14 @@ import { Routes, Route } from "react-router-dom";
 // import ProtectedRoute from "./components/ProtectedRoute";
 import LandingPage from "./pages/Landing/Landing";
 
-import AdminDashboard from "./pages/admin/Admindashboard";
+// import AdminDashboard from "./pages/admin/Admindashboard";
 
 import StudentDashboard from "./pages/student/studentdashboard";
 import History from "./pages/student/History";
 import MyQueries from "./pages/student/MyQueries";
 import ApplicationForm from "./pages/student/ApplicationForm";
 import StudentProfile from "./pages/student/StudentProfile";
+import LeadProfile from "./pages/admin/Leadprofile";
 
 const AppRoutes = () => {
   return (
@@ -24,13 +25,9 @@ const AppRoutes = () => {
       <Route path="/student/history" element={<History />} />
       <Route path="/student/myqueries" element={<MyQueries />} />
       <Route path="/student/application" element={<ApplicationForm />} />
-      {/* </Route> */}
 
-      {/* Shared Staff + Admin routes */}
-      {/* <Route element={ <ProtectedRoute allowedRoles={["admin", "superadmin"]} />}> */}
-      <Route path="/admin" element={<AdminDashboard />} />
-      {/* </Route> */}
-
+      <Route path="/admin/leadprofile" element={<LeadProfile/>}/>
+      
     </Routes>
   );
 };
