@@ -8,6 +8,7 @@ const {
   getAllApplications,
   getApplicationStatus,
   updateApplicationStatus,
+  downloadApplicationPdf,
 } = require("../../controllers/lead_controller/application.controller");
 const {
   addNote,
@@ -21,6 +22,9 @@ router.post("/get_by_email", getApplicationByEmail);
 router.get("/get_", getAllApplications);
 router.post("/get_", getAllApplications);
 router.get("/status", getApplicationStatus);
+router.get("/download", downloadApplicationPdf);
+router.post("/download", downloadApplicationPdf);
+router.get("/download/:id", downloadApplicationPdf);
 router.patch("/status", verifyToken, authorizeRoles("admin", "superadmin"), updateApplicationStatus);
 router.put("/status", verifyToken, authorizeRoles("admin", "superadmin"), updateApplicationStatus);
 router.patch("/status/:id", verifyToken, authorizeRoles("admin", "superadmin"), updateApplicationStatus);
