@@ -42,4 +42,20 @@ const uploadApplicationDocs = (req, res, next) => {
   });
 };
 
-module.exports = { uploadApplicationDocs };
+const queryAttachmentUpload = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 },
+}).single("attachment");
+
+const uploadQueryAttachment = (req, res, next) => {
+  queryAttachmentUpload(req, res, (err) => {
+    if (err) {
+      console.error("[ERROR] Query attachment upload failed:", err.message);
+      return res.status(400).json({ error: err.message });
+    }
+    next();
+  });
+};
+
+module.exports = { uploadApplicationDocs, uploadQueryAttachment };

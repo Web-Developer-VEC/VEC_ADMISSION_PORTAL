@@ -1,0 +1,319 @@
+.page {
+  --header-h: 150px;
+
+  width: 100%;
+  height: calc(100vh - var(--header-h));
+  min-height: 0;
+  box-sizing: border-box;
+
+  background: #f5f5f5;
+  font-family: "Inter", sans-serif;
+  color: #000;
+
+  padding: 35px 6vw 25px;
+  overflow: hidden;
+}
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Top row */
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+/* Title with the short gold underline, same as the Lead Manager page */
+.title {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #800000;
+}
+
+.bar {
+  width: 56px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: #fdcc03;
+}
+
+.sub {
+  margin: 12px 0 0;
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: #666;
+}
+
+.name {
+  font-weight: 600;
+  color: #000;
+}
+
+/* Application button */
+.formBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffcc00;
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.formBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+/* Main card */
+.card {
+  display: flex;
+  width: 100%;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 40px;
+  box-sizing: border-box;
+}
+
+.downloadWrap {
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.downloadBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  color: #1d4ed8;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.downloadBtn:hover:not(:disabled) {
+  color: #1e40af;
+  text-decoration: underline;
+}
+
+.downloadBtn:disabled {
+  color: #999;
+  cursor: not-allowed;
+}
+
+/* Right section */
+.right {
+  flex: 0 0 320px;
+  padding: 28px 30px;
+  border-left: 1px solid #e6e6e6;
+  box-sizing: border-box;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #804000;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid #e6e6e6;
+  margin: 18px 0 22px;
+}
+
+/* Application details */
+.details {
+  display: flex;
+  gap: 15%;
+  flex-wrap: wrap;
+}
+
+.label {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.value {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+/* Enrolment journey */
+.journey {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+/* Connector line */
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 22px;
+  width: 2px;
+  height: calc(100% - 22px);
+  background: #cfcfcf;
+}
+
+/* Green only when the next step is done as well */
+.step.linked:not(:last-child)::after {
+  background: #1a7f4b;
+}
+
+/* Circle */
+.circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #bdbdbd;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #bdbdbd;
+}
+
+/* Status pill */
+.pill {
+  background: #e4e4e4;
+  color: #666;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Completed stages */
+.done .circle {
+  border-color: #1a7f4b;
+}
+
+.done .dot {
+  background: #1a7f4b;
+}
+
+.done .pill {
+  background: #1a7f4b;
+  color: #fff;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+  .page {
+    height: auto;
+    min-height: calc(100vh - var(--header-h));
+    overflow: visible;
+    padding: 25px 5vw;
+  }
+
+  .topRow {
+    flex-direction: column;
+    margin-bottom: 25px;
+  }
+
+  .card {
+    flex-direction: column;
+  }
+
+  .left,
+  .right {
+    padding: 24px;
+  }
+
+  .right {
+    flex: auto;
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid #e6e6e6;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 801px) {
+  .page {
+    padding-top: 20px;
+    padding-bottom: 15px;
+  }
+
+  .topRow {
+    margin-bottom: 18px;
+  }
+
+  .left,
+  .right {
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+
+  .step {
+    padding-bottom: 12px;
+  }
+}
+.formBtn {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.formBtn:hover {
+  background-color: #800000;
+  color: #ffffff;
+  border-color: #800000;
+}
+
+.formBtn:hover svg {
+  color: #ffffff;
+}

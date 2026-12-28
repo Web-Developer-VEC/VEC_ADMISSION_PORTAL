@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../../api/api";
 import Swal from "sweetalert2";
 import styles from "./ApplicationForm.module.css";
-
-const API_URL = "http://localhost:5000/api/application/save";
+import {
+  markInProgress,
+  markSubmitted,
+} from "../../services/applicationProgress";
 
 const steps = ["Personal", "Academics", "Preferences", "Documents"];
 
@@ -294,13 +296,12 @@ function App() {
   const courseOptions =
     data.program === "PG" ? pgCourseOptions : ugCourseOptions;
 
-  // Update form fields
+
   const update = (e) => {
     const { name, value, type, checked } = e.target;
 
     let updatedValue = type === "checkbox" ? checked : value;
 
-    // Mobile number validation
     if (name === "mobile") {
       updatedValue = value.replace(/\D/g, "").slice(0, 10);
     }
@@ -310,11 +311,16 @@ function App() {
       [name]: updatedValue,
     }));
 
+    // Update dashboard progress
+    markInProgress();
+
     setErrors((prev) => ({
       ...prev,
       [name]: "",
     }));
   };
+
+ 
 
   // Store original selected files
   const updateFile = (e) => {
@@ -326,6 +332,7 @@ function App() {
       ...prev,
       [name]: selectedFiles[0],
     }));
+      markInProgress();
   };
 
   // Validate current step
@@ -764,7 +771,16 @@ function App() {
       }
 
       // Send to backend
-      const response = await axios.post(API_URL, formData);
+      const response = await api.post(
+        "/api/application/save",
+        formData
+      );
+      // Mark application as successfully submitted
+    // Store actual backend application details
+markSubmitted(
+  response.data?.data?.applicationNo,
+  response.data?.data?.submittedAt
+);
 
       console.log("Backend response:", response.data);
 
@@ -858,11 +874,11 @@ function App() {
                   </div>
 
                   <div className="hidden sm:block">
-                    <p className="whitespace-nowrap text-[11px] font-semibold text-gray-800">
+                    <p className="whitespace-nowrap text-[15.5px] font-semibold text-gray-800">
                       {item}
                     </p>
 
-                    <p className="text-[9px] text-gray-500">
+                    <p className="text-[11px] text-gray-500">
                       {index < step
                         ? "Completed"
                         : index === step
@@ -891,7 +907,7 @@ function App() {
           </div>
 
           <div className="sm:hidden" style={{ marginTop: "8px" }}>
-            <p className="text-[11px] font-semibold text-[#A51C30]">
+            <p className="text-[15.5px] font-semibold text-[#A51C30]">
               Step {step + 1} of 4: {steps[step]}
             </p>
           </div>

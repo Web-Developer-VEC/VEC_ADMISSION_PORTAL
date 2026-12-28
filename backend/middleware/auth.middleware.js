@@ -18,9 +18,10 @@ const verifyToken = (req, res, next) => {
 };
 
 const authorizeRoles = (...allowedRoles) => {
+  const normalizedAllowed = allowedRoles.map((r) => r.toLowerCase());
   return (req, res, next) => {
-    const userRole = req.user?.role;
-    if (!userRole || !allowedRoles.includes(userRole)) {
+    const userRole = req.user?.role?.toLowerCase();
+    if (!userRole || !normalizedAllowed.includes(userRole)) {
       return res.status(403).json({ error: "Access denied for your role" });
     }
     next();
