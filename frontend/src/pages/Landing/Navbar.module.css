@@ -1,458 +1,268 @@
-* {
-    box-sizing: border-box;
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Playfair+Display:ital,wght@1,500&display=swap");
+
+.header {
+  --maroon-deep: #520609;
+  --maroon: #6f0b10;
+  --maroon-bright: #8e1519;
+  --gold: #fdcc03;
+  --wave-h: 52px;
+  --pull: 40px;
+
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  color: #ffffff;
+  margin-bottom: calc(-1 * var(--pull));
 }
 
-/* NAVBAR */
-
-.navbar {
-    display: flex;
-    align-items: center;
-
-    padding: 6px 22px;
-    /* reduced */
-    background: white;
-
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    border-bottom: 4px solid #FDCC03;
+.header *,
+.header *::before,
+.header *::after {
+  box-sizing: border-box;
 }
 
-/* LEFT */
+/* ---------- Background layer ---------- */
+
+.bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(
+    100deg,
+    var(--maroon-deep) 0%,
+    var(--maroon) 50%,
+    var(--maroon-bright) 100%
+  );
+
+  /* Header ends along the lower edge of the gold curve */
+  -webkit-mask-image:
+    linear-gradient(#000, #000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 70' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0 0 L1440 0 L1440 30 C1310 24 1130 40 890 52 C570 68 250 60 0 28 Z'/%3E%3C/svg%3E");
+  mask-image:
+    linear-gradient(#000, #000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 70' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0 0 L1440 0 L1440 30 C1310 24 1130 40 890 52 C570 68 250 60 0 28 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% calc(100% - var(--wave-h) + 1px), 100% var(--wave-h);
+  mask-size: 100% calc(100% - var(--wave-h) + 1px), 100% var(--wave-h);
+  -webkit-mask-position: top left, bottom left;
+  mask-position: top left, bottom left;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Campus photo: maroon-tinted monochrome, faded in from the right */
+.campus {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 46%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  mix-blend-mode: luminosity;
+  opacity: 0.6;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+}
+
+.wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--wave-h);
+  display: block;
+}
+
+.waveGold {
+  fill: var(--gold);
+}
+
+/* ---------- Content row ---------- */
+
+.inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 24px;
+  padding: 16px 32px 50px;
+}
+
+/* Left: logo block + badges, sitting directly on the header background */
+
+.brandPanel {
+  justify-self: start;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
 
 .leftSection {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    /* reduced */
-}
-
-/* LOGO */
-
-.logo {
-    width: 45px;
-    /* reduced from 55 */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .logoBox {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-/* COLLEGE TEXT */
+.logo {
+  width: 45px;
+}
 
 .collegeText {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .collegeText h1 {
-    font-size: 18px;
-    /* reduced */
-    color: #7a3b00;
-    margin: 0;
-    letter-spacing: 2px;
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 2px;
 }
 
 .collegeText p {
-    font-size: 11px;
-    /* reduced */
-    margin: 0;
+  margin: 0;
+  font-size: 11px;
 }
-
-/* CENTER TITLE */
-.centerTitle {
-    flex: 1;
-    display: block;
-    text-align: center;
-    padding: 0 20px;
-    font-size: 22px;
-    font-weight: 700;
-    color: #7a3b00;
-    letter-spacing: 2px;
-}
-
-.navbar {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    padding: 6px 22px;
-    background: white;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-}
-
-.leftSection {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-}
-
-/* RIGHT ACCREDITATION */
 
 .extraImages {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 6px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
 }
 
 .extraImages img {
-    width: 60px;
-    /* reduced */
-    height: auto;
+  width: 60px;
+  height: auto;
 }
 
-.centerTitle {
-    flex-grow: 1;
+/* Light text so it reads on maroon */
+.header .brandPanel h1,
+.header .brandPanel p {
+  color: #ffffff;
 }
 
-/* -------------------- */
-/* TABLET */
-/* -------------------- */
+/* Center: title + tagline */
 
-@media (max-width:1024px) {
-
-    .logo {
-        width: 42px;
-    }
-
-    .extraImages img {
-        width: 43px;
-    }
-
-    .centerTitle {
-        font-size: 20px;
-    }
-
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-self: center;
 }
 
-
-/* TABLET */
-@media (min-width: 481px) and (max-width: 800px) {
-
-    .landingNavbar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-        padding: 8px 16px;
-    }
-
-    .landingNavbar .leftSection {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        gap: 12px;
-    }
-
-    .landingNavbar .logoBox {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 8px;
-        flex-shrink: 0;
-    }
-
-    .landingNavbar .logo {
-        width: 42px;
-    }
-
-    .landingNavbar .collegeText {
-        align-items: flex-start;
-        text-align: left;
-    }
-
-    .landingNavbar .extraImages {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: flex-end;
-        flex-wrap: nowrap;
-        gap: 8px;
-        margin-left: auto;
-    }
-
-    .landingNavbar .extraImages img {
-        width: 43px;
-        height: auto;
-        object-fit: contain;
-    }
-
-    .landingNavbar .centerTitle {
-        width: 100%;
-        text-align: center;
-        font-size: 20px;
-        padding: 0;
-    }
+.title {
+  margin: 0;
+  font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  color: #ffffff;
 }
 
+.accent {
+  color: var(--gold);
+}
 
-@media (max-width: 480px) {
+.taglineRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+}
 
-  /* NAVBAR */
-  .landingNavbar {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    padding: 5px 7px;
-    background: white;
+.taglineRow::before,
+.taglineRow::after {
+  content: "";
+  flex: 1;
+  min-width: 24px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.portalTagline {
+  font-family: "Playfair Display", "Times New Roman", serif;
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #ffffff;
+}
+
+/* Right: empty spacer that balances the grid so the title stays centered */
+.spacer {
+  justify-self: end;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1240px) {
+  .inner {
+    padding-left: 24px;
+    padding-right: 24px;
   }
-
-  /* LEFT SECTION */
-  .landingNavbar .leftSection {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    width: 100%;
-    gap: 3px;
+  .title {
+    font-size: 30px;
   }
-
-  /* COLLEGE LOGO AND TEXT */
-  .landingNavbar .logoBox {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    width: fit-content;
-    min-width: 0;
+  .portalTagline {
+    font-size: 17px;
   }
+}
 
-  .landingNavbar .logo {
-    width: 24px;
-    height: auto;
-    object-fit: contain;
-  }
-
-  /* COLLEGE NAME */
-  .landingNavbar .collegeText {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    width: max-content;
-  }
-
-  .landingNavbar .collegeText h1 {
-    font-size: 10px;
-    letter-spacing: 0.7px;
-    margin: 0;
-  }
-
-  .landingNavbar .collegeText p {
-    font-size: 7px;
-    margin: 0;
-    line-height: 1.3;
-  }
-
-  /* ACCREDITATION LOGOS */
-  .landingNavbar .extraImages {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: nowrap;
-    gap: 3px;
-  }
-
-  .landingNavbar .extraImages img {
-    width: 26px;
-    height: auto;
-    object-fit: contain;
-    flex-shrink: 0;
-  }
-
-  /* HIDE ADMISSION PORTAL TITLE ON MOBILE */
-  .landingNavbar .centerTitle {
+@media (max-width: 1180px) {
+  /* .header prefix so this beats .extraImages { display: flex } above */
+  .header .badges {
     display: none;
   }
+  .inner {
+    grid-template-columns: auto 1fr auto;
+  }
 }
 
-
-
-
-
-.studentActions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-left: auto;
-    padding: 0 24px;
+@media (max-width: 640px) {
+  .header {
+    --wave-h: 44px;
+    --pull: 32px;
+  }
+  .inner {
+    grid-template-columns: 1fr auto;
+    padding: 12px 16px 50px;
+    column-gap: 12px;
+  }
+  /* title is hidden on mobile */
+  .center {
+    display: none;
+  }
+  .campus {
+    width: 70%;
+    opacity: 0.4;
+  }
 }
-
-.actionButton {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    color: #7a1f2b;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.actionButton:hover {
-    background-color: #f5b301;
-    color: #ffffff;
-}
-
-.profileWrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.profileDropdown {
-    position: absolute;
-    top: calc(100% + 12px);
-    right: 0;
-    width: 190px;
-    padding: 7px;
-    background: #ffffff;
-    border: 1px solid #e5e5e5;
-    border-radius: 10px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.14);
-    z-index: 1000;
-    animation: dropdownFade 0.18s ease;
-}
-
-.profileDropdown button {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    padding: 11px 12px;
-    border: none;
-    border-radius: 7px;
-    background: transparent;
-    color: #333333;
-    font-size: 14px;
-    text-align: left;
-    cursor: pointer;
-}
-
-.profileDropdown button:hover {
-    background: #fff5d6;
-    color: #7a1f2b;
-}
-
-@keyframes dropdownFade {
-    from {
-        opacity: 0;
-        transform: translateY(-5px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* =================================
-   HEADER - MOBILE RESPONSIVENESS
-================================= */
 
 @media (max-width: 480px) {
-
-  /* Header container */
-  .headerNavbar {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 5px 8px;
-    gap: 5px;
-  }
-
-  /* LEFT SECTION */
-  .headerNavbar .leftSection {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    min-width: 0;
-    gap: 0;
-  }
-
-  /* College logo and text */
-  .headerNavbar .logoBox {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    min-width: 0;
-  }
-
-  .headerNavbar .logo {
+  .logo {
     width: 24px;
-    height: auto;
-    object-fit: contain;
   }
-
-  .headerNavbar .collegeText {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  .headerNavbar .collegeText h1 {
+  .collegeText h1 {
     font-size: 9px;
     letter-spacing: 0.7px;
-    margin: 0;
   }
-
-  .headerNavbar .collegeText p {
+  .collegeText p {
     font-size: 6px;
     line-height: 1.3;
-    margin: 0;
   }
-
-  /* Hide accreditation images */
-  .headerNavbar .extraImages {
-    display: none;
-  }
-
-  /* Hide Admission Portal title */
-  .headerNavbar .centerTitle {
-    display: none;
-  }
-
-  /* RIGHT SECTION - ACTION ICONS */
-  .headerNavbar .studentActions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-shrink: 0;
-    gap: 5px;
-    margin-left: auto;
-    padding: 0;
-  }
-
-  .headerNavbar .actionButton {
-    width: 32px;
-    height: 32px;
-  }
-
-  .headerNavbar .actionButton svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  /* Profile dropdown */
-  .headerNavbar .profileDropdown {
-    top: calc(100% + 8px);
-    right: 0;
-    width: 165px;
-  }
-
 }
