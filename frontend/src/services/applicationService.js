@@ -1,4 +1,3 @@
-
 import api from "../api/api";
 
 export const getApplications = async () => {
@@ -8,8 +7,10 @@ export const getApplications = async () => {
         "applicationNo",
         "status",
         "submittedAt",
-        "personalDetails.basicInfo",
+        "personalDetails",
+        "academics",
         "preferences",
+        "docs",
         "statusUpdatedBy",
         "createdAt",
         "updatedAt"
