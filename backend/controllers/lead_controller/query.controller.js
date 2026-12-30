@@ -55,7 +55,6 @@ const createQuery = async (req, res) => {
     const rawQueryCategory = body.queryCategory || body.query_category || body.category;
     const rawQueryType = body.queryType || body.query_type || body.type;
     const rawMessage = body.message || body.description || body.query;
-    const rawSubject = body.subject;
     const { name, phone } = body;
 
     const missingFields = [];
@@ -104,7 +103,6 @@ const createQuery = async (req, res) => {
       phone: (phone || user?.phone || "").toString().trim(),
       queryCategory,
       queryType,
-      subject: rawSubject ? rawSubject.toString().trim() : "",
       message,
       attachment,
       status: "Open",
@@ -322,7 +320,6 @@ const getQueriesByEmail = async (req, res) => {
             queryCategory: 1,
             category: 1,
             queryType: 1,
-            subject: 1,
             message: 1,
             attachment: 1,
             status: 1,
@@ -339,7 +336,6 @@ const getQueriesByEmail = async (req, res) => {
         queryNo: q.queryId,
         queryCategory: q.queryCategory || q.category || "General",
         queryType: q.queryType || "",
-        subject: q.subject || "",
         message: q.message || "",
         attachment: q.attachment || null,
         status: q.status || "Open",
