@@ -94,7 +94,83 @@ const getCalenderEvents = async (req, res) => {
   }
 };
 
+const getEventsByEmail = async (req, res) => {
+  try {
+    const rawEmail =
+      req.query.email ||
+      req.params.email ||
+      req.body?.email ||
+      req.user?.email;
+
+    if (!rawEmail) {
+      console.error("[ERROR] Get events by email: Email is required");
+      return res.status(400).json({ error: "Email is required" });
+    }
+
+    const cleanEmail = rawEmail.toString().toLowerCase().trim();
+    const filter = { email: cleanEmail };
+
+    if (req.query.date) {
+      filter.date = req.query.date.toString().trim();
+    }
+    if (req.query.status) {
+      filter.status = req.query.status.toString().trim();
+    }
+    if (req.query.type) {
+      filter.type = req.query.type.toString().trim();
+    }
+
+    const events = await mongoose.connection
+      .collection("CalenderEvents")
+      .find(filter)
+      .sort({ date: 1, time: 1 })
+      .toArray();
+
+    console.log(`[SUCCESS] Fetched ${events.length} calender events for:`, cleanEmail);
+    return res.json(events);
+  } catch (error) {
+    console.error("[ERROR] Failed to fetch calender events by email:", error.message);
+    return res.status(500).json({
+      error: "Failed to fetch calender events by email",
+      details: error.message,
+    });
+  }
+};
+
+const getAllEvents = async (req, res) => {
+  try {
+    const filter = {};
+
+    if (req.query.date) {
+      filter.date = req.query.date.toString().trim();
+    }
+    if (req.query.status) {
+      filter.status = req.query.status.toString().trim();
+    }
+    if (req.query.type) {
+      filter.type = req.query.type.toString().trim();
+    }
+
+    const events = await mongoose.connection
+      .collection("CalenderEvents")
+      .find(filter)
+      .sort({ date: 1, time: 1 })
+      .toArray();
+
+    console.log(`[SUCCESS] Fetched all ${events.length} calender events`);
+    return res.json(events);
+  } catch (error) {
+    console.error("[ERROR] Failed to fetch all calender events:", error.message);
+    return res.status(500).json({
+      error: "Failed to fetch all calender events",
+      details: error.message,
+    });
+  }
+};
+
 module.exports = {
   setCalenderEvent,
   getCalenderEvents,
+  getEventsByEmail,
+  getAllEvents,
 };

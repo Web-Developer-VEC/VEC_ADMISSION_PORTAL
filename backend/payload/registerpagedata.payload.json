@@ -1,0 +1,23 @@
+{
+  "getAllMasterData": {
+    "method": "GET",
+    "endpoint": "/api/pagedata",
+    "description": "Returns all states, stateCities map, programs, and programCourses map."
+  },
+  "getCitiesByState": {
+    "method": "GET",
+    "endpoint": "/api/pagedata/cities?state=Tamil%20Nadu",
+    "required": ["state (query param)"],
+    "query": {
+      "state": "Tamil Nadu"
+    }
+  },
+  "getCoursesByProgram": {
+    "method": "GET",
+    "endpoint": "/api/pagedata/courses?program=UG",
+    "required": ["program (query param: UG | PG)"],
+    "query": {
+      "program": "UG"
+    }
+  }
+}
