@@ -110,7 +110,7 @@ export default function History() {
         <header className="top-header">
           <div>
             <h1 className="page-title">
-              My Communication
+              Communication History
             </h1>
 
             <p className="welcome-text">
@@ -127,7 +127,7 @@ export default function History() {
             onClick={() => navigate("/student")}
           >
             <span className="back-arrow">←</span>
-            <span>Go to Dashboard</span>
+            <span>Back to Dashboard</span>
           </button>
         </header>
 
