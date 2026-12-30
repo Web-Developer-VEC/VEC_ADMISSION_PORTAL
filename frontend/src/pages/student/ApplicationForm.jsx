@@ -826,7 +826,7 @@ markSubmitted(
   return (
     <div
       className={`${styles.page} min-h-screen`}
-      style={{ paddingTop: "130px" }}
+      style={{ paddingTop: "120px" }}
     >
       <main
         style={{

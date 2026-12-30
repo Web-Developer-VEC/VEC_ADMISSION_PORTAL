@@ -323,3 +323,35 @@ select.control {
 .page main > div:nth-child(2) > div:first-child > div:last-child {
   flex: 0 0 auto;
 }
+
+/* Desktop: control the gap below the portal header */
+@media (min-width: 640px) {
+  .page { padding-top: 44px !important; } /* this controls the gap */
+  .page main { padding-top: 0 !important; }
+  .page main > div:first-child { padding-top: 0; }
+}
+
+
+
+/* Mobile layout */
+@media (max-width: 639px) {
+  .page { padding-top: 32px !important; } /* gap below header */
+  .page main { padding: 0 12px 16px !important; }
+  .page main .applicationTitle { font-size: 20px; }
+
+  .stepHeading { margin: 18px 0 12px; }
+  .stepHeading h2 { font-size: 18px; }
+
+  .cardHeader { padding: 12px; }
+  .cardTitle { font-size: 14px; gap: 8px; }
+  .cardText { margin-left: 0; }
+  .grid { padding: 12px; gap: 14px; }
+  .field, .upload { min-width: 0; max-width: 100%; }
+  .control { font-size: 16px; min-width: 0; } /* stops iPhone zoom on tap */
+  .check, .note { padding: 12px; }
+  .upload { padding: 12px; }
+
+  .actions { bottom: 8px; gap: 8px; padding: 8px; }
+  .button { flex: 1; min-width: 0; padding: 0 8px; font-size: 12.5px; }
+  .button.small { flex: none; }
+}
