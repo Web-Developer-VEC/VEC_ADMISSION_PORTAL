@@ -1,0 +1,46 @@
+{
+  "addNote": {
+    "method": "POST",
+    "endpoint": "/api/note/add",
+    "aliases": [
+      "POST /api/note",
+      "POST /api/note/:id",
+      "POST /api/application/note",
+      "POST /api/application/note/:id"
+    ],
+    "auth": "Bearer <admin_or_superadmin_token>",
+    "required": ["note (aliases: text, message, content)", "applicationNo or id or email"],
+    "bodyByApplicationNo": {
+      "applicationNo": "VEC202600001",
+      "note": "Verified 10th marksheet. Waiting for 12th marksheet."
+    },
+    "bodyByEmail": {
+      "email": "student@example.com",
+      "note": "Follow up scheduled with the applicant."
+    }
+  },
+  "getNotes": {
+    "method": "GET",
+    "endpoint": "/api/note?applicationNo=VEC202600001",
+    "aliases": [
+      "GET /api/note/:id",
+      "GET /api/application/note?applicationNo=VEC202600001",
+      "GET /api/application/note/:id"
+    ],
+    "auth": "Bearer <admin_or_superadmin_token>",
+    "required": ["applicationNo or id or email"],
+    "query": {
+      "applicationNo": "VEC202600001",
+      "email": "student@example.com"
+    }
+  },
+  "deleteNote": {
+    "method": "DELETE",
+    "endpoint": "/api/note/65f1a2b3c4d5e6f7a8b9c0d1/65f1a2b3c4d5e6f7a8b9c0d2",
+    "aliases": [
+      "DELETE /api/application/note/:id/:noteId"
+    ],
+    "auth": "Bearer <admin_or_superadmin_token>",
+    "required": ["id (param or body id/applicationNo/email)", "noteId (24-char ObjectId)"]
+  }
+}
