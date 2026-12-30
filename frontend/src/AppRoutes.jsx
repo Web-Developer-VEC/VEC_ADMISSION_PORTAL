@@ -15,6 +15,7 @@ import StudentProfile from "./pages/student/StudentProfile";
 
 import LeadProfile from "./pages/admin/Leadprofile";
 import LeadsDetails from "./pages/admin/LeadsDetails";
+import QueryManager from "./pages/admin/QueryManager";
 
 const AppRoutes = () => {
   return (
@@ -31,7 +32,7 @@ const AppRoutes = () => {
       <Route path="/student/myqueries" element={<MyQueries />} />
       <Route path="/student/application" element={<ApplicationForm />} />
       <Route path="/student/dashboard" element={<StudentDashboard/>} />
-
+      <Route path="/admin/query-manager" element={<QueryManager />} />
 
 
 
