@@ -28,11 +28,7 @@ const getEmail = (app) => getBasicInfo(app).email || "-";
 const getMobile = (app) => getBasicInfo(app).mobile || "-";
 
 const getApplicationOwner = (app) => {
-  const owner =
-    app?.applicationOwner ||
-    app?.statusUpdatedBy?.email ||
-    app?.statusUpdatedBy?.name ||
-    app?.statusUpdatedBy;
+  const owner = app?.statusUpdatedBy;
 
   if (owner && typeof owner === "object") {
     return owner.email || owner.name || "Not assigned";
@@ -45,9 +41,9 @@ const getApplicationId = (app) =>
   String(app?._id || app?.id || app?.applicationNo || "");
 
 const getStatus = (app) => {
-  const status = String(
-    app?.formStatus || app?.status || ""
-  ).toLowerCase().trim();
+  const status = String(app?.status || app?.formStatus || "")
+    .toLowerCase()
+    .trim();
 
   return ["completed", "complete", "submitted"].includes(status)
     ? "Complete"
@@ -60,10 +56,9 @@ const getCourse = (app) => {
   if (typeof preferences === "string") return preferences;
 
   return (
-    app?.coursePreference1 ||
+    preferences?.preference1 ||
     preferences?.coursePreference1 ||
     preferences?.course1 ||
-    preferences?.preference1 ||
     preferences?.firstPreference ||
     preferences?.course ||
     preferences?.program ||
@@ -100,10 +95,15 @@ const formatValue = (value) => {
     return value ? "Yes" : "No";
   }
 
+  if (Array.isArray(value)) {
+    return value.length ? value.map(formatValue).join(", ") : "-";
+  }
+
   if (typeof value === "object") {
     return Object.entries(value)
+      .filter(([, val]) => val !== null && val !== undefined && val !== "")
       .map(([key, val]) => `${key}: ${formatValue(val)}`)
-      .join(", ");
+      .join(", ") || "-";
   }
 
   return String(value);
@@ -131,32 +131,60 @@ const ApplicationDetails = ({ application, onClose }) => {
   if (!application) return null;
 
   const personal = getPersonalDetails(application);
-  const basic = getBasicInfo(application);
-
-  const parents = application.parentsDetails || {};
-  const father = parents.father || {};
-  const mother = parents.mother || {};
-
-  const guardian = application.guardianDetails || {};
-  const basicDetails = application.basicDetails || {};
-  const address = application.addressDetails || {};
+  const basic = personal.basicInfo || {};
+  const parentDetails = personal.parentDetails || {};
+  const address = personal.address || {};
+  const correspondence = address.correspondence || {};
   const permanent = address.permanent || {};
-  const temporary = address.temporary || {};
-  const academics = application.academicDetails || {};
+  const academics = application.academics || {};
   const tenth = academics.tenth || {};
   const twelfth = academics.twelfth || {};
+  const diploma = academics.diploma || {};
   const graduation = academics.graduation || {};
-  const documents = application.uploadDocuments || {};
+  const preferences = application.preferences || {};
+  const entranceExam = academics.entranceExam || {};
+  const documents = application.docs?.files || {};
+  const declaration = application.docs?.declaration || {};
 
   const documentNames = {
-    passportPhoto: "Passport Size Photo",
-    signature: "Signature",
+    aadhaarCard: "Aadhaar Card",
     tenthMarksheet: "Class X Marksheet",
     twelfthMarksheet: "Class XII Marksheet",
-    transferCertificate: "Transfer Certificate",
-    communityCertificate: "Community Certificate",
-    incomeCertificate: "Income Certificate",
-    idProof: "Identity Proof"
+    diplomaMarksheet: "Diploma Marksheet",
+    graduationMarksheet: "Graduation Marksheet",
+    entranceScorecard: "Entrance Scorecard",
+    experienceCertificates: "Experience Certificates",
+    passport: "Passport",
+  };
+
+  const renderDocument = (key, label) => {
+    const fileValue = documents[key];
+    const uploaded = Boolean(fileValue);
+
+    return (
+      <div className="am-document-item" key={key}>
+        <span>{label}</span>
+        {uploaded && typeof fileValue === "string" &&
+        /^https?:\/\//i.test(fileValue) ? (
+          <a
+            className="am-document-uploaded"
+            href={fileValue}
+            target="_blank"
+            rel="noreferrer"
+          >
+            View Document
+          </a>
+        ) : (
+          <strong
+            className={
+              uploaded ? "am-document-uploaded" : "am-document-missing"
+            }
+          >
+            {uploaded ? "Uploaded" : "Not uploaded"}
+          </strong>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -167,15 +195,9 @@ const ApplicationDetails = ({ application, onClose }) => {
       >
         <div className="am-drawer-header">
           <div>
-            <span className="am-drawer-eyebrow">
-              APPLICATION DETAILS
-            </span>
-
+            <span className="am-drawer-eyebrow">APPLICATION DETAILS</span>
             <h2>{getApplicantName(application)}</h2>
-
-            <p>
-              {application.applicationNo || "Application"}
-            </p>
+            <p>{application.applicationNo || "Application"}</p>
           </div>
 
           <button
@@ -189,181 +211,148 @@ const ApplicationDetails = ({ application, onClose }) => {
         </div>
 
         <div className="am-drawer-body">
-
           <div className="am-detail-status">
             <div>
               <span>Form Status</span>
               <strong>{getStatus(application)}</strong>
             </div>
-
             <div>
               <span>Registration Date</span>
               <strong>{formatDate(getDate(application))}</strong>
             </div>
           </div>
 
-          <DetailSection title="Basic Information">
-            <DetailField label="Admission Year" value={basicDetails.admissionYear} />
-            <DetailField label="Program Level" value={basicDetails.programLevel} />
-            <DetailField label="Admission Type" value={basicDetails.admissionType} />
-            <DetailField label="Department" value={basicDetails.department} />
-            <DetailField label="Study Mode" value={basicDetails.studyMode} />
-            <DetailField label="Hostel Required" value={basicDetails.hostelRequired} />
+          <DetailSection title="Personal Information">
+            <DetailField label="Title" value={basic.title} />
+            <DetailField label="First Name" value={basic.firstName} />
+            <DetailField label="Last Name" value={basic.lastName} />
+            <DetailField label="Email" value={basic.email} />
+            <DetailField label="Mobile" value={basic.mobile} />
+            <DetailField label="Alternate Mobile" value={basic.alternateMobile} />
+            <DetailField label="Gender" value={basic.gender} />
+            <DetailField label="Date of Birth" value={basic.dob} />
+            <DetailField label="Blood Group" value={basic.bloodGroup} />
+            <DetailField label="Religion" value={basic.religion} />
+            <DetailField label="Nationality" value={basic.nationality} />
+            <DetailField label="Category" value={basic.category} />
+            <DetailField label="Aadhaar Number" value={basic.aadhaar} />
+            <DetailField label="PAN" value={basic.pan} />
           </DetailSection>
 
-          <DetailSection title="Personal Details">
-            <DetailField label="First Name" value={personal.firstName || basic.firstName} />
-            <DetailField label="Last Name" value={personal.lastName || basic.lastName} />
-            <DetailField label="Email" value={personal.email || basic.email} />
-            <DetailField label="Mobile" value={personal.mobile || basic.mobile} />
-            <DetailField label="Alternate Mobile" value={personal.alternateMobile} />
-            <DetailField label="Gender" value={personal.gender} />
-            <DetailField label="Date of Birth" value={personal.dateOfBirth} />
-            <DetailField label="Category" value={personal.category} />
-            <DetailField label="Religion" value={personal.religion} />
-            <DetailField label="Aadhaar Number" value={personal.aadhaarNumber} />
-            <DetailField label="Blood Group" value={personal.bloodGroup} />
-            <DetailField label="Nationality" value={personal.nationality} />
+          <DetailSection title="Parent Details">
+            <DetailField label="Father's Name" value={parentDetails.fatherName} />
+            <DetailField label="Father's Mobile" value={parentDetails.fatherMobile} />
+            <DetailField label="Mother's Name" value={parentDetails.motherName} />
+            <DetailField label="Mother's Mobile" value={parentDetails.motherMobile} />
           </DetailSection>
 
-          <DetailSection title="Course Preferences">
-            <DetailField label="First Preference" value={getCourse(application)} />
-            <DetailField
-              label="Second Preference"
-              value={
-                application.coursePreference2 ||
-                application.preferences?.coursePreference2
-              }
-            />
-          </DetailSection>
-
-          <DetailSection title="Father's Details">
-            <DetailField label="Name" value={father.name} />
-            <DetailField label="Mobile" value={father.mobile} />
-            <DetailField label="Email" value={father.email} />
-            <DetailField label="Occupation" value={father.occupation} />
-            <DetailField label="Annual Income" value={father.annualIncome} />
-          </DetailSection>
-
-          <DetailSection title="Mother's Details">
-            <DetailField label="Name" value={mother.name} />
-            <DetailField label="Mobile" value={mother.mobile} />
-            <DetailField label="Email" value={mother.email} />
-            <DetailField label="Occupation" value={mother.occupation} />
-            <DetailField label="Annual Income" value={mother.annualIncome} />
-          </DetailSection>
-
-          <DetailSection title="Guardian Details">
-            <DetailField label="Name" value={guardian.name} />
-            <DetailField label="Relationship" value={guardian.relationship} />
-            <DetailField label="Mobile" value={guardian.mobile} />
-            <DetailField label="Email" value={guardian.email} />
-            <DetailField label="Occupation" value={guardian.occupation} />
-            <DetailField label="Annual Income" value={guardian.annualIncome} />
-            <DetailField label="City" value={guardian.city} />
-            <DetailField label="State" value={guardian.state} />
-            <DetailField label="Pincode" value={guardian.pincode} />
+          <DetailSection title="Correspondence Address">
+            <DetailField label="Country" value={correspondence.country} />
+            <DetailField label="State" value={correspondence.state} />
+            <DetailField label="District" value={correspondence.district} />
+            <DetailField label="City" value={correspondence.city} />
+            <DetailField label="Address Line 1" value={correspondence.line1} />
+            <DetailField label="Address Line 2" value={correspondence.line2} />
+            <DetailField label="Pincode" value={correspondence.pincode} />
           </DetailSection>
 
           <DetailSection title="Permanent Address">
-            <DetailField label="Address" value={permanent.address} />
-            <DetailField label="City" value={permanent.city} />
+            <DetailField label="Same as Correspondence" value={address.sameAddress} />
+            <DetailField label="Country" value={permanent.country} />
             <DetailField label="State" value={permanent.state} />
+            <DetailField label="District" value={permanent.district} />
+            <DetailField label="City" value={permanent.city} />
+            <DetailField label="Address Line 1" value={permanent.line1} />
+            <DetailField label="Address Line 2" value={permanent.line2} />
             <DetailField label="Pincode" value={permanent.pincode} />
           </DetailSection>
 
-          <DetailSection title="Temporary Address">
-            <DetailField
-              label="Same as Permanent"
-              value={address.temporarySameAsPermanent}
-            />
-            <DetailField label="Address" value={temporary.address} />
-            <DetailField label="City" value={temporary.city} />
-            <DetailField label="State" value={temporary.state} />
-            <DetailField label="Pincode" value={temporary.pincode} />
+          <DetailSection title="Academic Overview">
+            <DetailField label="Qualification" value={academics.qualification} />
           </DetailSection>
 
           <DetailSection title="Class X Academic Details">
+            <DetailField label="School" value={tenth.schoolName} />
             <DetailField label="Board" value={tenth.board} />
-            <DetailField label="School" value={tenth.school} />
-            <DetailField label="Year" value={tenth.year} />
-            <DetailField label="Percentage" value={tenth.percentage} />
+            <DetailField label="Year" value={tenth.yearOfPassing} />
+            <DetailField label="Mark Scheme" value={tenth.scheme} />
+            <DetailField label="Marks / Percentage" value={tenth.percentage} />
           </DetailSection>
 
           <DetailSection title="Class XII Academic Details">
+            <DetailField label="School" value={twelfth.schoolName} />
             <DetailField label="Board" value={twelfth.board} />
-            <DetailField label="School" value={twelfth.school} />
-            <DetailField label="Year" value={twelfth.year} />
-            <DetailField label="Physics" value={twelfth.physics} />
-            <DetailField label="Chemistry" value={twelfth.chemistry} />
-            <DetailField label="Mathematics" value={twelfth.mathematics} />
-            <DetailField label="Percentage" value={twelfth.percentage} />
+            <DetailField label="Year" value={twelfth.yearOfPassing} />
+            <DetailField label="Status" value={twelfth.stream} />
+            <DetailField label="Mark Scheme" value={twelfth.scheme} />
+            <DetailField label="Marks / Percentage" value={twelfth.percentage} />
           </DetailSection>
 
-          {academics.diploma && (
-            <DetailSection title="Diploma Details">
-              {Object.entries(academics.diploma).map(([key, value]) => (
-                <DetailField
-                  key={key}
-                  label={key}
-                  value={value}
-                />
-              ))}
-            </DetailSection>
-          )}
+          <DetailSection title="Diploma Details">
+            <DetailField label="Institute" value={diploma.institute} />
+            <DetailField label="Board" value={diploma.board} />
+            <DetailField label="Year" value={diploma.year} />
+            <DetailField label="Status" value={diploma.status} />
+            <DetailField label="Mark Scheme" value={diploma.scheme} />
+            <DetailField label="Marks / Percentage" value={diploma.marks} />
+          </DetailSection>
 
-          {academics.graduation && (
-            <DetailSection title="Graduation Details">
-              <DetailField label="Degree" value={graduation.degree} />
-              <DetailField label="College" value={graduation.college} />
-              <DetailField label="University" value={graduation.university} />
-              <DetailField label="Year" value={graduation.year} />
-              <DetailField label="Percentage" value={graduation.percentage} />
-            </DetailSection>
-          )}
+          <DetailSection title="Graduation Details">
+            <DetailField label="University" value={graduation.university} />
+            <DetailField label="Degree" value={graduation.degree} />
+            <DetailField label="Year" value={graduation.year} />
+            <DetailField label="Status" value={graduation.status} />
+            <DetailField label="Mark Scheme" value={graduation.scheme} />
+            <DetailField label="Marks / Percentage" value={graduation.marks} />
+          </DetailSection>
+
+          <DetailSection title="Course Preferences">
+            <DetailField label="Program" value={preferences.program} />
+            <DetailField label="First Preference" value={preferences.firstChoice} />
+            <DetailField label="Second Preference" value={preferences.secondChoice} />
+            <DetailField label="Hostel Required" value={preferences.hostelRequired} />
+            <DetailField label="Transport Required" value={preferences.transportRequired} />
+          </DetailSection>
+
+          <DetailSection title="Entrance Examination Details">
+            <DetailField label="Exam Name" value={entranceExam.examName} />
+            <DetailField label="Score" value={entranceExam.score} />
+            <DetailField label="Year" value={entranceExam.year} />
+          </DetailSection>
 
           <DetailSection title="Uploaded Documents">
-            {Object.entries(documentNames).map(([key, label]) => (
-              <div className="am-document-item" key={key}>
-                <span>{label}</span>
+            {Object.entries(documentNames).map(([key, label]) =>
+              renderDocument(key, label)
+            )}
+          </DetailSection>
 
-                <strong className={
-                  documents[key]
-                    ? "am-document-uploaded"
-                    : "am-document-missing"
-                }>
-                  {documents[key] ? "Uploaded" : "Not uploaded"}
-                </strong>
-              </div>
-            ))}
+          <DetailSection title="Declaration">
+            <DetailField label="Applicant Name" value={declaration.applicantName} />
+            <DetailField label="Parent Name" value={declaration.parentName} />
+            <DetailField label="Date" value={declaration.date} />
+            <DetailField label="Place" value={declaration.place} />
+            <DetailField label="Accepted" value={declaration.accepted} />
           </DetailSection>
 
           <DetailSection title="Application Tracking">
+            <DetailField label="Application Number" value={application.applicationNo} />
+            <DetailField label="Application Status" value={application.status} />
             <DetailField
-              label="Application Stage"
-              value={application.applicationStage || application.status}
+              label="Status Updated By"
+              value={application.statusUpdatedBy?.email || application.statusUpdatedBy?.role}
             />
-            <DetailField
-              label="Application Owner"
-              value={
-                application.applicationOwner ||
-                application.statusUpdatedBy?.email
-              }
-            />
+            <DetailField label="Created At" value={formatDate(application.createdAt)} />
+            <DetailField label="Last Updated" value={formatDate(application.updatedAt)} />
           </DetailSection>
-
         </div>
 
         <div className="am-drawer-footer">
-          <button type="button" onClick={onClose}>
-            Close
-          </button>
+          <button type="button" onClick={onClose}>Close</button>
         </div>
       </aside>
     </div>
   );
 };
-
 
 // --------------------------------------
 // Main Application Manager
@@ -842,7 +831,7 @@ const ApplicationManager = () => {
           </div>
 
           <div className="am-filter-group">
-            <label htmlFor="ownerFilter">Application Owner</label>
+            <label htmlFor="ownerFilter">Status Updated By</label>
             <select
               id="ownerFilter"
               value={ownerFilter}
@@ -851,7 +840,7 @@ const ApplicationManager = () => {
                 setCurrentPage(1);
               }}
             >
-              <option value="">All Owners</option>
+              <option value="">All Status Updaters</option>
               {ownerOptions.map((owner) => (
                 <option key={owner} value={owner}>
                   {owner}

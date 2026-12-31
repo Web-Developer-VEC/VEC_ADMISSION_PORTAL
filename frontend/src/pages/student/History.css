@@ -103,24 +103,7 @@ body {
   box-shadow: 0 0 0 3px rgba(237, 125, 22, 0.12);
 }
 
-.btn-search {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 43px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: 7px;
-  background: #ed7d16;
-  color: #fff;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
+
 
 .btn-search:hover {
   background: #a45113;
@@ -217,34 +200,6 @@ body {
   align-items: center;
   justify-content: flex-start;
   min-width: 0;
-}
-
-.comm-view-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 8px 13px;
-  border: 1px solid #edb46b;
-  border-radius: 7px;
-  background: #fff9ef;
-  color: #a45113;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.comm-view-btn:hover {
-  border-color: #a45113;
-  background: #a45113;
-  color: #fff;
 }
 
 .comm-view-btn:focus-visible,
@@ -530,8 +485,8 @@ body {
   padding: 10px 22px;
   border: 0;
   border-radius: 5px;
-  background: #f59e0b;
-  color: #fff;
+  background: #ffffff;
+  color: #800000;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
@@ -539,7 +494,9 @@ body {
 }
 
 .btn-reply-query:hover {
-  background: #d97706;
+  background: #800000;
+  color: #ffffff;
+  border-color: #800000;
 }
 
 .btn-reply-query:disabled {
@@ -1202,9 +1159,9 @@ body {
   align-items: center;
   gap: 9px;
   padding: 11px 18px;
-  background: #ffcc00;
-  color: #713d16;
-  border: 1px solid #e5b900;
+  background: #fff;
+  color: #800000;
+  border: 1px solid #800000;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
@@ -1233,4 +1190,112 @@ body {
     padding: 9px 11px;
     font-size: 12px;
   }
+}
+.btn-search {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: #800000;
+  background: #fff;
+  gap: 8px;
+  height: 43px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  border: 1px solid #800000;
+}
+.comm-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 13px;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #800000;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid #800000;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.comm-view-btn:hover {
+  border-color: #800000;
+  background: #800000;
+  color: #ffffff;
+}
+
+/* =========================================
+   FINAL COLLEGE BUTTON THEME
+========================================= */
+
+/* Search Button */
+.filter-bar .btn-search {
+  background-color: #ffffff !important;
+  color: #800000 !important;
+  border: 1px solid #800000 !important;
+}
+
+.filter-bar .btn-search:hover {
+  background-color: #800000 !important;
+  border-color: #800000 !important;
+  color: #ffffff !important;
+}
+
+/* View Button */
+.comm-card .comm-view-btn {
+  background-color: #ffffff !important;
+  color: #800000 !important;
+  border: 1px solid #800000 !important;
+}
+
+.comm-card .comm-view-btn:hover {
+  background-color: #800000 !important;
+  border-color: #800000 !important;
+  color: #ffffff !important;
+}
+
+/* Dashboard Button */
+.top-header .back-dashboard-btn .btn-reply-query{
+  background-color: #ffffff !important;
+  color: #800000 !important;
+  border: 1px solid #800000 !important;
+}
+
+.top-header .back-dashboard-btn .btn-reply-query:hover {
+  background-color: #800000 !important;
+  border-color: #800000 !important;
+  color: #ffffff !important;
+}
+/* REPLY QUERY BUTTON - FINAL FIX */
+.reply-section .btn-reply-query {
+  background-color: #ffffff !important;
+  color: #800000 !important;
+  border: 1px solid #800000 !important;
+  border-radius: 6px;
+  padding: 12px 24px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reply-section .btn-reply-query:hover {
+  background-color: #800000 !important;
+  color: #ffffff !important;
+  border: 1px solid #800000 !important;
 }
