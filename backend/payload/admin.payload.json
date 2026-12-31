@@ -1,0 +1,41 @@
+{
+  "seedSuperAdmin": {
+    "command": "npm run seed:superadmin",
+    "location": "backend/scripts/seedSuperAdmin.js",
+    "requiredEnvVars": [
+      "SUPERADMIN_EMAIL",
+      "SUPERADMIN_PHONE",
+      "SUPERADMIN_PASSWORD"
+    ],
+    "optionalEnvVars": [
+      "SUPERADMIN_NAME (defaults to 'Super Admin')"
+    ],
+    "note": "Idempotent: skips seeding if a superadmin account already exists."
+  },
+  "createAdmin": {
+    "method": "POST",
+    "endpoint": "/api/admin/create",
+    "aliases": ["POST /api/admin"],
+    "auth": "Bearer <superadmin_token>",
+    "required": ["name", "email", "phone", "password (min 8 chars)"],
+    "optional": ["state", "city", "program", "course"],
+    "body": {
+      "name": "Admin Name",
+      "email": "admin@example.com",
+      "phone": "9000000010",
+      "password": "AdminPassword@123"
+    }
+  },
+  "getAllAdmins": {
+    "method": "GET",
+    "endpoint": "/api/admin",
+    "aliases": ["GET /api/admin/list"],
+    "auth": "Bearer <superadmin_token>"
+  },
+  "deleteAdmin": {
+    "method": "DELETE",
+    "endpoint": "/api/admin/65f1a2b3c4d5e6f7a8b9c0d1",
+    "auth": "Bearer <superadmin_token>",
+    "note": "Only deletes accounts with role 'admin' (cannot delete superadmin or lead)."
+  }
+}
