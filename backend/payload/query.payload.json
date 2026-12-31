@@ -13,7 +13,7 @@
       "maxSizeMB": 5
     },
     "body": {
-      "email": "u.hemandkumaar@gmail.com",
+      "email": "student@example.com",
       "queryCategory": "Documents",
       "queryType": "Upload Issue",
       "message": "I am unable to upload my 12th marksheet PDF in the application form.",
@@ -39,7 +39,7 @@
     "body": {
       "senderRole": "admin",
       "senderName": "Admission Admin",
-      "senderEmail": "admin@vec.edu.in",
+      "senderEmail": "admin@example.com",
       "reply": "Please ensure the file is in PDF, JPG, or PNG format under 5 MB and retry.",
       "status": "Answered"
     },
@@ -61,8 +61,8 @@
     "body": {
       "queryId": "QRY202600001",
       "senderRole": "lead",
-      "senderName": "Arun Kumar",
-      "senderEmail": "u.hemandkumaar@gmail.com",
+      "senderName": "Student Name",
+      "senderEmail": "student@example.com",
       "reply": "Uploaded the compressed PDF successfully. Thank you!",
       "status": "Closed"
     }
@@ -79,7 +79,7 @@
     "method": "GET",
     "endpoint": "/api/query",
     "query": {
-      "email": "u.hemandkumaar@gmail.com",
+      "email": "student@example.com",
       "status": "Open",
       "queryCategory": "Documents",
       "queryType": "Upload Issue"
@@ -87,13 +87,13 @@
   },
   "getQueriesByEmail": {
     "method": "GET",
-    "endpoint": "/api/query/lead?email=u.hemandkumaar@gmail.com",
+    "endpoint": "/api/query/lead?email=student@example.com",
     "aliases": [
-      "GET /api/query/by-email?email=u.hemandkumaar@gmail.com",
-      "GET /api/query/by-email/u.hemandkumaar@gmail.com"
+      "GET /api/query/by-email?email=student@example.com",
+      "GET /api/query/by-email/student@example.com"
     ],
     "body": {
-      "email": "u.hemandkumaar@gmail.com"
+      "email": "student@example.com"
     }
   }
 }

@@ -1,0 +1,60 @@
+{
+  "sendEmailVerificationOtp": {
+    "method": "POST",
+    "endpoint": "/api/student/send-email-otp",
+    "required": ["email"],
+    "body": {
+      "email": "student@example.com"
+    }
+  },
+  "verifyEmailOtp": {
+    "method": "POST",
+    "endpoint": "/api/student/verify-email-otp",
+    "required": ["email", "otp"],
+    "body": {
+      "email": "student@example.com",
+      "otp": "123456"
+    }
+  },
+  "createRegistrationLead": {
+    "method": "POST",
+    "endpoint": "/api/student/register",
+    "required": ["name", "email", "phone", "state", "city", "program", "course", "password"],
+    "optional": ["role (defaults to lead)"],
+    "note": "Email must be verified via OTP before calling this endpoint.",
+    "body": {
+      "name": "Student Name",
+      "email": "student@example.com",
+      "phone": "9000000001",
+      "state": "Tamil Nadu",
+      "city": "Chennai",
+      "program": "UG",
+      "course": "B.E Computer Science & Engineering",
+      "password": "StrongPassword@123",
+      "role": "lead"
+    }
+  },
+  "createRegistrationAdmin": {
+    "method": "POST",
+    "endpoint": "/api/student/register",
+    "required": ["name", "email", "phone", "password", "role (admin | superadmin)"],
+    "optional": ["adminSecret (required if ADMIN_SECRET env var is set)", "state", "city", "program", "course"],
+    "note": "Email must be verified via OTP before calling this endpoint.",
+    "body": {
+      "name": "Admin Name",
+      "email": "admin@example.com",
+      "phone": "9000000010",
+      "password": "AdminPassword@123",
+      "role": "admin",
+      "adminSecret": "<ADMIN_SECRET>"
+    }
+  },
+  "getAllRegistrations": {
+    "method": "GET",
+    "endpoint": "/api/student/getregister",
+    "validRoleFilters": ["lead", "admin", "superadmin"],
+    "query": {
+      "role": "lead"
+    }
+  }
+}

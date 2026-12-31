@@ -1,0 +1,33 @@
+{
+  "uploadStudents": {
+    "method": "POST",
+    "endpoint": "/api/student-upload/upload",
+    "auth": "Bearer <admin_or_superadmin_token>",
+    "contentType": "multipart/form-data",
+    "fileRules": {
+      "fieldName": "file",
+      "allowedExtensions": [".csv", ".xlsx", ".xls"],
+      "maxSizeMB": 10
+    },
+    "requiredColumns": ["name", "email", "phone", "state", "city", "program", "course"],
+    "optionalColumns": ["countryCode (defaults to +91)", "alternateMobile", "password"],
+    "sampleRow": {
+      "name": "Student Name",
+      "email": "student@example.com",
+      "countryCode": "+91",
+      "phone": "9000000001",
+      "alternateMobile": "9000000002",
+      "state": "Tamil Nadu",
+      "city": "Chennai",
+      "program": "UG",
+      "course": "B.E Computer Science & Engineering",
+      "password": "TempPassword@123"
+    },
+    "acceptedColumnAliases": {
+      "name": ["fullname", "studentname"],
+      "email": ["emailaddress", "gmail"],
+      "phone": ["mobile", "mobilenumber", "phonenumber"],
+      "alternateMobile": ["alternatephone"]
+    }
+  }
+}

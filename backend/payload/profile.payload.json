@@ -1,0 +1,41 @@
+{
+  "getProfile": {
+    "method": "GET",
+    "endpoint": "/api/profile?email=student@example.com",
+    "aliases": ["GET /api/profile/get_by_email?email=student@example.com"],
+    "required": ["email (query param)"],
+    "query": {
+      "email": "student@example.com"
+    }
+  },
+  "updateProfile": {
+    "method": "PUT",
+    "endpoint": "/api/profile/update",
+    "required": ["name", "email", "countryCode", "phone", "state", "city", "program", "course"],
+    "optional": ["alternateMobile", "currentPassword (required if newPassword is set)", "newPassword"],
+    "body": {
+      "name": "Student Name",
+      "email": "student@example.com",
+      "countryCode": "+91",
+      "phone": "9000000001",
+      "alternateMobile": "9000000002",
+      "state": "Tamil Nadu",
+      "city": "Chennai",
+      "program": "UG",
+      "course": "B.E Computer Science & Engineering"
+    },
+    "bodyWithPasswordChange": {
+      "name": "Student Name",
+      "email": "student@example.com",
+      "countryCode": "+91",
+      "phone": "9000000001",
+      "alternateMobile": "9000000002",
+      "state": "Tamil Nadu",
+      "city": "Chennai",
+      "program": "UG",
+      "course": "B.E Computer Science & Engineering",
+      "currentPassword": "OldPassword@123",
+      "newPassword": "NewStrongPassword@123"
+    }
+  }
+}
