@@ -1,0 +1,33 @@
+{
+  "setCalenderEvent": {
+    "method": "POST",
+    "endpoint": "/api/calender/set",
+    "aliases": ["POST /api/calender"],
+    "required": ["email", "title", "date"],
+    "optional": ["name", "time", "endTime", "description", "type", "status"],
+    "body": {
+      "email": "student@example.com",
+      "name": "Student Name",
+      "title": "Document Verification Follow-up",
+      "date": "2026-12-30",
+      "time": "10:30 AM",
+      "endTime": "11:00 AM",
+      "description": "Call student to verify pending marksheet upload.",
+      "type": "Follow-up",
+      "status": "Scheduled"
+    }
+  },
+  "getCalenderEvents": {
+    "method": "GET",
+    "endpoint": "/api/calender?email=student@example.com",
+    "aliases": [
+      "GET /api/calender/student@example.com",
+      "GET /api/calender"
+    ],
+    "query": {
+      "email": "student@example.com",
+      "date": "2026-12-30",
+      "status": "Scheduled"
+    }
+  }
+}

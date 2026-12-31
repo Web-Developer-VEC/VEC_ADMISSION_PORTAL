@@ -1,0 +1,231 @@
+{
+  "saveApplication": {
+    "method": "POST",
+    "endpoint": "/api/application/save",
+    "contentType": "application/json or multipart/form-data (JSON fields may be stringified or wrapped in 'data')",
+    "required": [
+      "personalDetails.basicInfo.firstName",
+      "personalDetails.basicInfo.email",
+      "personalDetails.basicInfo.mobile",
+      "docs.declaration.accepted (true when isDraft is false)"
+    ],
+    "optionalFileFields": [
+      "aadhaarCard",
+      "tenthMarksheet",
+      "twelfthMarksheet",
+      "diplomaMarksheet",
+      "graduationMarksheet",
+      "entranceScorecard",
+      "passport",
+      "experienceCertificates"
+    ],
+    "fileRules": {
+      "allowedMimeTypes": ["application/pdf", "image/jpeg", "image/jpg", "image/png"],
+      "maxSizeMB": 5
+    },
+    "body": {
+      "isDraft": false,
+      "personalDetails": {
+        "basicInfo": {
+          "title": "Mr.",
+          "firstName": "Student",
+          "lastName": "Name",
+          "email": "student@example.com",
+          "mobile": "+91-9000000001",
+          "alternateMobile": "+91-9000000002",
+          "gender": "Male",
+          "dob": "2008-05-15",
+          "bloodGroup": "O+",
+          "religion": "Sample Religion",
+          "nationality": "Indian",
+          "category": "General",
+          "aadhaar": "000000000000",
+          "pan": "ABCDE1234F"
+        },
+        "passport": {
+          "issuingCountry": "",
+          "number": "",
+          "validUpto": ""
+        },
+        "father": {
+          "title": "Mr.",
+          "name": "Father Name",
+          "mobile": "+91-9000000003",
+          "email": "father@example.com",
+          "occupation": "Private Employee"
+        },
+        "mother": {
+          "title": "Ms.",
+          "name": "Mother Name",
+          "mobile": "+91-9000000004",
+          "email": "mother@example.com",
+          "occupation": "Homemaker"
+        },
+        "guardian": {
+          "title": "",
+          "name": "",
+          "mobile": "",
+          "email": "",
+          "occupation": "",
+          "relationship": "",
+          "familyIncome": "3-5 Lakh"
+        },
+        "address": {
+          "sameAddress": true,
+          "correspondence": {
+            "country": "India",
+            "state": "Tamil Nadu",
+            "district": "Chennai",
+            "city": "Chennai",
+            "address1": "123 Sample Street",
+            "address2": "Sample Area",
+            "pincode": "600001"
+          },
+          "permanent": {
+            "country": "India",
+            "state": "Tamil Nadu",
+            "district": "Chennai",
+            "city": "Chennai",
+            "address1": "123 Sample Street",
+            "address2": "Sample Area",
+            "pincode": "600001"
+          }
+        }
+      },
+      "academics": {
+        "qualification": "HSC",
+        "tenth": {
+          "school": "Sample High School",
+          "board": "Tamil Nadu Board of Secondary Education",
+          "year": "2024",
+          "scheme": "Percentage",
+          "marks": "92.5"
+        },
+        "twelfth": {
+          "school": "Sample Higher Secondary School",
+          "board": "Tamil Nadu Board of Higher Secondary Education",
+          "year": "2026",
+          "status": "Declared",
+          "scheme": "Percentage",
+          "marks": "90.0"
+        },
+        "diploma": {
+          "institute": "",
+          "board": "",
+          "year": "",
+          "status": "",
+          "scheme": "",
+          "marks": ""
+        },
+        "graduation": {
+          "university": "",
+          "degree": "",
+          "year": "",
+          "status": "",
+          "scheme": "",
+          "marks": ""
+        }
+      },
+      "preferences": {
+        "program": "UG",
+        "preference1": "B.E. Computer Science and Engineering",
+        "preference2": "B.Tech Information Technology",
+        "preference3": "None",
+        "lateralEntry": "No",
+        "collegeName": "",
+        "cutoffDetails": {
+          "maths": "92",
+          "physics": "89",
+          "chemistry": "88",
+          "cutoff": "180.5"
+        },
+        "entranceGiven": "No",
+        "entranceExams": []
+      },
+      "docs": {
+        "files": {
+          "aadhaarCard": null,
+          "tenthMarksheet": null,
+          "twelfthMarksheet": null,
+          "diplomaMarksheet": null,
+          "graduationMarksheet": null,
+          "entranceScorecard": null,
+          "experienceCertificates": null,
+          "passport": null
+        },
+        "declaration": {
+          "applicantName": "Student Name",
+          "parentName": "Father Name",
+          "date": "2026-12-30",
+          "place": "Chennai",
+          "accepted": true
+        }
+      }
+    }
+  },
+  "getApplicationByEmail": {
+    "method": "POST",
+    "endpoint": "/api/application/get_by_email",
+    "aliases": ["GET /api/application/get_by_email?email=student@example.com&fields=applicationNo,status,firstName,lastName"],
+    "required": ["email (or gmail)", "fields"],
+    "body": {
+      "email": "student@example.com",
+      "fields": ["applicationNo", "status", "submittedAt", "personalDetails", "academics", "preferences", "docs"]
+    }
+  },
+  "getAllApplications": {
+    "method": "POST",
+    "endpoint": "/api/application/get_",
+    "aliases": ["GET /api/application/get_?fields=applicationNo,status,firstName,email&status=Completed"],
+    "required": ["fields"],
+    "optional": ["status (In Progress | Completed)"],
+    "body": {
+      "status": "Completed",
+      "fields": ["applicationNo", "status", "firstName", "lastName", "email", "mobile", "preferences"]
+    }
+  },
+  "getApplicationStatus": {
+    "method": "GET",
+    "endpoint": "/api/application/status?email=student@example.com",
+    "required": ["email (query param)"],
+    "query": {
+      "email": "student@example.com"
+    }
+  },
+  "updateApplicationStatus": {
+    "method": "PATCH",
+    "endpoint": "/api/application/status",
+    "aliases": [
+      "PUT /api/application/status",
+      "PATCH /api/application/status/:id",
+      "PUT /api/application/status/:id"
+    ],
+    "auth": "Bearer <admin_or_superadmin_token>",
+    "required": ["status (In Progress | Completed)", "applicationNo or id or email"],
+    "body": {
+      "applicationNo": "VEC202600001",
+      "status": "Completed"
+    }
+  },
+  "downloadApplicationPdf": {
+    "method": "POST",
+    "endpoint": "/api/application/download",
+    "aliases": [
+      "GET /api/application/download?email=student@example.com",
+      "GET /api/application/download?applicationNo=VEC202600001",
+      "GET /api/application/download?id=65f1a2b3c4d5e6f7a8b9c0d1",
+      "GET /api/application/download/:id"
+    ],
+    "optionalQuery": {
+      "inline": "true (or mode=preview) to display PDF inline instead of attachment"
+    },
+    "required": ["applicationNo or id or email"],
+    "body": {
+      "email": "student@example.com"
+    },
+    "bodyByApplicationNo": {
+      "applicationNo": "VEC202600001"
+    }
+  },
+  "notesNote": "Note endpoints are also mounted under /api/application/note. See note.payload.json."
+}
