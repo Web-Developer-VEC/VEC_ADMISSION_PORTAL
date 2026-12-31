@@ -1,5 +1,9 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import styles from "./QueryManager.module.css";
+
+// Must match the application form route in your App.jsx
+const APPLICATION_FORM_PATH = "/student/application";
 
 // Replace these sample records with your backend data.
 const SAMPLE_STAFF = [
@@ -15,13 +19,13 @@ const SAMPLE_QUERIES = [
   {
     id: 1051, name: "Arun Prakash", email: "arun.p@example.com", phone: "+91 90000 00001",
     city: "Madurai", course: "B.E. Computer Science and Engineering",
-    applicationNo: "APP-0001", assignedTo: "s1", category: "Fees Details", status: "Open",
+    assignedTo: "s1", category: "Fees Details", status: "Open",
     messages: [student("Could you share the fee structure for first year?", "28 Dec, 9:31 PM")],
   },
   {
     id: 1050, name: "Divya Lakshmi", email: "divya.l@example.com", phone: "+91 90000 00002",
     city: "Salem", course: "B.Tech Artificial Intelligence and Data Science",
-    applicationNo: "APP-0002", assignedTo: "s2", category: "Form Correction", status: "In Progress",
+    assignedTo: "s2", category: "Form Correction", status: "In Progress",
     messages: [
       student("I entered my date of birth wrongly. How can I change it?", "27 Dec, 11:05 AM"),
       admin("We are checking your application and will update you shortly.", "27 Dec, 2:40 PM"),
@@ -30,7 +34,7 @@ const SAMPLE_QUERIES = [
   {
     id: 1049, name: "Mohamed Irfan", email: "irfan.m@example.com", phone: "+91 90000 00003",
     city: "Chennai", course: "B.E. Electronics and Communication Engineering",
-    applicationNo: "APP-0003", assignedTo: "s3", category: "Cutoff Details", status: "Closed",
+    assignedTo: "s3", category: "Cutoff Details", status: "Closed",
     messages: [
       student("What was last year's cutoff for ECE?", "24 Dec, 4:12 PM"),
       admin("Please visit the admission office for the official cutoff list.", "26 Dec, 10:00 AM"),
@@ -39,11 +43,10 @@ const SAMPLE_QUERIES = [
   {
     id: 1048, name: "Sneha Raman", email: "sneha.r@example.com", phone: "+91 90000 00004",
     city: "Trichy", course: "B.E. Mechanical Engineering",
-    applicationNo: "APP-0004", assignedTo: "", category: "General Query", status: "Open",
+    assignedTo: "", category: "General Query", status: "Open",
     messages: [student("Is hostel accommodation available for first years?", "23 Dec, 8:50 AM")],
   },
 ];
-
 
 const EXTRA = {
   1051: { leadStage: "New", applicationStage: "Submitted" },
@@ -54,11 +57,6 @@ SAMPLE_QUERIES.forEach((q) => Object.assign(q,
   { state: "Tamil Nadu", program: "UG", applicationName: "Application form" }, EXTRA[q.id]));
 
 const STATUSES = ["Open", "In Progress", "Closed"];
-const QUICK_REPLIES = [
-  "Thanks for contacting VEC. We are checking this for you.",
-  "Please visit the college campus for further details.",
-  "Your request has been updated. Kindly verify it.",
-];
 
 const cx = (...names) => names.filter(Boolean).map((name) => styles[name] || name).join(" ");
 const tone = (status = "") => status.toLowerCase().replace(/\s+/g, "-");
@@ -84,7 +82,7 @@ export default function QueryManager({ initialQueries = SAMPLE_QUERIES, staffLis
     [queries, staffFilter]
   );
   const visible = useMemo(() => byStaff.filter((q) => {
-    const haystack = `${q.id} ${q.name} ${q.category} ${q.applicationNo} ${q.course}`.toLowerCase();
+    const haystack = `${q.id} ${q.name} ${q.category} ${q.course}`.toLowerCase();
     return (filter === "All" || q.status === filter) && haystack.includes(term);
   }), [byStaff, filter, term]);
 
@@ -108,7 +106,6 @@ export default function QueryManager({ initialQueries = SAMPLE_QUERIES, staffLis
   const updateSelected = (change) => {
     if (!selected) return;
     const id = selected.id;
-    setSelectedId(id);
     setQueries((list) => list.map((q) => q.id === id ? change(q) : q));
   };
 
@@ -180,7 +177,7 @@ export default function QueryManager({ initialQueries = SAMPLE_QUERIES, staffLis
 
       <div className={cx("filters")}>
         <label>Search
-          <input type="search" placeholder="Name, ticket, application no" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input type="search" placeholder="Name, ticket, course" value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
         <label>Category
           <select value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -235,8 +232,15 @@ export default function QueryManager({ initialQueries = SAMPLE_QUERIES, staffLis
                             </div>
                             <dl>
                               {[["Email Address", q.email], ["Mobile Number", q.phone], ["City", q.city], ["State", q.state],
-                                ["Program", q.program], ["Course", q.course], ["Application No", q.applicationNo],
-                                ["Application Name", q.applicationName]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || "—"}</dd></div>)}
+                                ["Program", q.program], ["Course", q.course]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || "—"}</dd></div>)}
+                              <div>
+                                <dt>Application Name</dt>
+                                <dd>
+                                  <Link to={APPLICATION_FORM_PATH} className={cx("formLink")}>
+                                    {q.applicationName || "Application form"}
+                                  </Link>
+                                </dd>
+                              </div>
                             </dl>
                           </aside>
 
@@ -244,9 +248,9 @@ export default function QueryManager({ initialQueries = SAMPLE_QUERIES, staffLis
                             <div className={cx("card")}>
                               <h3>Ticket Status</h3>
                               <div className={cx("steps")}>
-                                {STATUSES.map((st, i) => (
+                                {STATUSES.map((st) => (
                                   <button type="button" key={st} aria-pressed={q.status === st}
-                                    className={cx(i <= STATUSES.indexOf(q.status) && "done")}
+                                    className={cx(q.status === st && "current")}
                                     onClick={() => changeStatus(st)}>{st}</button>
                                 ))}
                               </div>
@@ -278,16 +282,9 @@ export default function QueryManager({ initialQueries = SAMPLE_QUERIES, staffLis
                                 <p className={cx("closedLine")}>Ticket has been Closed</p>
                               ) : (
                                 <form onSubmit={sendReply}>
-                                  <textarea rows="2" aria-label="Write a reply" placeholder="Write a reply"
+                                  <textarea rows="3" aria-label="Write a reply" placeholder="Type your message"
                                     value={draft} onChange={(e) => setDraft(e.target.value)} />
-                                  <div className={cx("quick")}>
-                                    {QUICK_REPLIES.map((reply, i) => (
-                                      <button type="button" key={reply} onClick={() => setDraft(reply)}>
-                                        {["Checking", "Visit campus", "Updated"][i]}
-                                      </button>
-                                    ))}
-                                    <button type="submit" className={cx("send")} disabled={!draft.trim()}>Send reply</button>
-                                  </div>
+                                  <button type="submit" className={cx("send")} disabled={!draft.trim()}>Send reply</button>
                                 </form>
                               )}
                             </div>

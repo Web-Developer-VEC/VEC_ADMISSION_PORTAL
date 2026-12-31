@@ -47,11 +47,13 @@
 .card dl div { display:grid; grid-template-columns:105px minmax(0,1fr); gap:8px; padding:10px 0; border-bottom:1px solid var(--line); }
 .card dt { color:var(--gray); font-size:12px; }
 .card dd { overflow-wrap:anywhere; }
+.qm .formLink { color:#0b57d0; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
+.qm .formLink:hover { color:#083d91; }
 .main { display:flex; flex-direction:column; gap:12px; min-width:0; }
 .card h3 { font-size:14px; margin-bottom:12px; }
 .steps { display:flex; gap:4px; }
 .qm .steps button { flex:1; padding:11px 6px 11px 14px; background:#f1eae4; color:var(--gray); font-weight:600; clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%); }
-.qm .steps button.done { background:var(--secondary); color:var(--text); }
+.qm .steps button.current { background:var(--secondary); color:var(--text); }
 .qm .steps button:focus-visible { text-decoration:underline; }
 .facts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
 .facts strong { color:var(--accent); font-size:14px; }
@@ -63,9 +65,8 @@
 .timeline .admin p { border-color:var(--accent); }
 .timeline strong { display:block; }
 .card form { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
-.quick { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-.qm .quick button { padding:4px 12px; border:1px solid var(--line); border-radius:20px; font-size:12px; }
-.qm .quick .send { margin-left:auto; padding:9px 22px; border:0; border-radius:8px; background:var(--accent); color:var(--primary); font-size:14px; font-weight:600; }
+.card textarea { resize:vertical; }
+.qm .send { align-self:flex-end; padding:9px 22px; border-radius:8px; background:var(--accent); color:var(--primary); font-weight:600; }
 .qm .send:disabled { opacity:.5; cursor:not-allowed; }
 .closedLine { padding-top:10px; text-align:center; color:var(--accent); font-weight:600; }
 
