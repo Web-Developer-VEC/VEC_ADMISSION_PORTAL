@@ -54,68 +54,64 @@ const StudentDashboard = () => {
     });
   }, []);
 
-  // Download application PDF after successful submission
- // Download the logged-in student's particular application PDF
-
-const handleDownload = async () => {
-  if (data.status !== "submitted") {
-    alert("Please submit your application before downloading.");
-    return;
-  }
-
-  if (!data.applicationNo) {
-    alert("Application number not found.");
-    return;
-  }
-
-  try {
-    setDownloading(true);
-
-    // Download using Application Number
-    const response = await api.get(
-      `/api/application/download/${encodeURIComponent(
-        data.applicationNo
-      )}`,
-      {
-        responseType: "blob",
-      }
-    );
-
-    const blob = new Blob([response.data], {
-      type: "application/pdf",
-    });
-
-    if (blob.size === 0) {
-      throw new Error("Downloaded PDF is empty.");
+  // Download the logged-in student's particular application PDF
+  const handleDownload = async () => {
+    if (data.status !== "submitted") {
+      alert("Please submit your application before downloading.");
+      return;
     }
 
-    // Create PDF download
-    const url = window.URL.createObjectURL(blob);
+    if (!data.applicationNo) {
+      alert("Application number not found.");
+      return;
+    }
 
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `Application_${data.applicationNo}.pdf`;
+    try {
+      setDownloading(true);
 
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      // Download using Application Number
+      const response = await api.get(
+        `/api/application/download/${encodeURIComponent(
+          data.applicationNo
+        )}`,
+        {
+          responseType: "blob",
+        }
+      );
 
-    // Release temporary URL
-    setTimeout(() => {
-      window.URL.revokeObjectURL(url);
-    }, 1000);
+      const blob = new Blob([response.data], {
+        type: "application/pdf",
+      });
 
-  } catch (error) {
-    console.error("Application download failed:", error);
+      if (blob.size === 0) {
+        throw new Error("Downloaded PDF is empty.");
+      }
 
-    alert(
-      "Unable to download application. Please check the application number."
-    );
+      // Create PDF download
+      const url = window.URL.createObjectURL(blob);
 
-  } finally {
-    setDownloading(false);
-  }
-};
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Application_${data.applicationNo}.pdf`;
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Release temporary URL
+      setTimeout(() => {
+        window.URL.revokeObjectURL(url);
+      }, 1000);
+    } catch (error) {
+      console.error("Application download failed:", error);
+
+      alert(
+        "Unable to download application. Please check the application number."
+      );
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const currentIndex = Math.max(
     STAGES.findIndex((stage) => stage.key === data.status),
@@ -131,16 +127,11 @@ const handleDownload = async () => {
         <div className={styles.topRow}>
           <div>
             <h1 className={styles.title}>Dashboard</h1>
-
             <div className={styles.bar} />
-
-            <p className={styles.sub}>
-              Welcome,{" "}
-              <span className={styles.name}>{name}</span>
-            </p>
           </div>
 
           <button
+            type="button"
             className={styles.formBtn}
             onClick={() => navigate("/student/application")}
           >
@@ -155,11 +146,25 @@ const handleDownload = async () => {
               strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
+              aria-hidden="true"
             >
               <line x1="5" y1="12" x2="19" y2="12" />
               <polyline points="12 5 19 12 12 19" />
             </svg>
           </button>
+        </div>
+
+        {/* WELCOME */}
+
+        <div className={styles.welcome}>
+          <h2 className={styles.welcomeTitle}>Welcome, {name}!</h2>
+
+          <p className={styles.welcomeText}>
+            We are delighted to have you begin your academic journey with us.
+            <br />
+            Complete your application, track its progress and download your
+            submitted form right here.
+          </p>
         </div>
 
         {/* APPLICATION CARD */}
@@ -170,6 +175,21 @@ const handleDownload = async () => {
 
           <div className={styles.left}>
             <h2 className={styles.cardTitle}>
+              <svg
+                className={styles.titleIcon}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="16" y2="17" />
+              </svg>
               Application form
             </h2>
 
@@ -177,20 +197,12 @@ const handleDownload = async () => {
 
             <div className={styles.details}>
               <div>
-                <p className={styles.label}>
-                  Application No.
-                </p>
-
-                <p className={styles.value}>
-                  {data.applicationNo || "—"}
-                </p>
+                <p className={styles.label}>Application No.</p>
+                <p className={styles.value}>{data.applicationNo || "—"}</p>
               </div>
 
               <div>
-                <p className={styles.label}>
-                  Application Submitted On
-                </p>
-
+                <p className={styles.label}>Application Submitted On</p>
                 <p className={styles.value}>
                   {formatDate(data.submittedDate)}
                 </p>
@@ -201,11 +213,10 @@ const handleDownload = async () => {
 
             <div className={styles.downloadWrap}>
               <button
+                type="button"
                 className={styles.downloadBtn}
                 onClick={handleDownload}
-                disabled={
-                  data.status !== "submitted" || downloading
-                }
+                disabled={data.status !== "submitted" || downloading}
               >
                 <svg
                   width="18"
@@ -216,15 +227,14 @@ const handleDownload = async () => {
                   strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  aria-hidden="true"
                 >
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
 
-                {downloading
-                  ? "Downloading..."
-                  : "Download Application"}
+                {downloading ? "Downloading..." : "Download Application"}
               </button>
             </div>
           </div>
@@ -233,6 +243,19 @@ const handleDownload = async () => {
 
           <div className={styles.right}>
             <h2 className={styles.cardTitle}>
+              <svg
+                className={`${styles.titleIcon} ${styles.pinIcon}`}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
               Enrolment Journey
             </h2>
 
@@ -254,9 +277,7 @@ const handleDownload = async () => {
                       <span className={styles.dot} />
                     </span>
 
-                    <span className={styles.pill}>
-                      {stage.label}
-                    </span>
+                    <span className={styles.pill}>{stage.label}</span>
                   </li>
                 );
               })}
