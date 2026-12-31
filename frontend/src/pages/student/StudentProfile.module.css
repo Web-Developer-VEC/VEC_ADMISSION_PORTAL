@@ -343,4 +343,376 @@
   .card { padding: 15px 12px; border-radius: 13px; }
   .actions { gap: 10px; }
   .actions button { flex: 1; min-width: 0; padding: 0 8px; }
+}.page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 35px 24px 40px;
+  background: #f5f5f5;
+  color: #171717;
+  font-family: "Poppins", Arial, sans-serif;
+}
+
+.container {
+  width: min(1206px, 100%);
+  margin: 0 auto;
+}
+
+/* Top row: title on the left, back button on the right */
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.heading h1 {
+  margin: 0;
+  color: #800000;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+/* Short gold underline, same as the Lead Manager and Dashboard pages */
+.bar {
+  width: 56px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: #fdcc03;
+}
+
+.heading p {
+  margin: 12px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+/* Back button: maroon, turns yellow on hover */
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1.5px solid #800000;
+  border-radius: 10px;
+  background: #800000;
+  color: #fff;
+  font: 600 14px "Poppins", sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.backButton:hover {
+  background: #ffcc00;
+  border-color: #ffcc00;
+  color: #000;
+}
+
+.backButton:focus-visible {
+  outline: 2px solid #800000;
+  outline-offset: 2px;
+}
+
+/* Main card */
+.card {
+  width: 100%;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  padding: 24px 31px 24px;
+}
+
+.section {
+  margin-bottom: 22px;
+}
+
+/* Section heading bar */
+.sectionTitle {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 12px;
+  border-radius: 10px;
+  background: #f5f5f5;
+  margin-bottom: 12px;
+}
+
+.sectionTitle > span {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #800000;
+  color: #fff;
+}
+
+.sectionTitle svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.1;
+}
+
+.sectionTitle h2 {
+  margin: 0;
+  color: #800000;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* Two-column grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 60px;
+  padding: 0 14px;
+}
+
+/* Field */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field > label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field > label b {
+  color: #800000;
+}
+
+.field > label small {
+  font-size: 13px;
+  font-weight: 400;
+  color: #666;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid #aeb0b3;
+  border-radius: 8px;
+  background: #fff;
+  color: #171717;
+  font: 14px "Poppins", Arial, sans-serif;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input::placeholder {
+  color: #9a9a9a;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #800000;
+  box-shadow: 0 0 0 2px rgba(128, 0, 0, 0.1);
+}
+
+.error {
+  margin: 0;
+  font-size: 12px;
+  color: #c0182d;
+}
+
+/* Input with icon */
+.withIcon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.withIcon > svg:first-child {
+  position: absolute;
+  left: 14px;
+  color: #800000;
+  pointer-events: none;
+}
+
+.withIcon input {
+  padding-left: 42px;
+  padding-right: 42px;
+}
+
+.eye {
+  position: absolute;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: none;
+  background: none;
+  color: #666;
+  cursor: pointer;
+}
+
+.eye:hover {
+  color: #800000;
+}
+
+/* Disabled (non-editable) fields: email & mobile */
+.field input:disabled,
+.field select:disabled {
+  background: #f1f1f1;
+  color: #666;
+  cursor: not-allowed;
+}
+
+.phoneRow {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.phoneRow select {
+  padding: 0 12px;
+}
+
+.note {
+  margin: 10px 14px 0;
+  font-size: 12px;
+  color: #666;
+}
+
+/* Password strength */
+.strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #666;
+}
+
+.bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.bars i {
+  height: 5px;
+  border-radius: 99px;
+  background: #e5e5e5;
+}
+
+.bars i.s1 { background: #d93025; }
+.bars i.s2 { background: #f29900; }
+.bars i.s3 { background: #d4c200; }
+.bars i.s4 { background: #1a7f4b; }
+
+/* Buttons */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid #e6e6e6;
+}
+
+.actions button {
+  height: 42px;
+  border-radius: 10px;
+  padding: 0 29px;
+  font: 700 14px "Poppins", sans-serif;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.discardButton {
+  min-width: 120px;
+  border: 1px solid #aeb0b3;
+  background: #fff;
+  color: #171717;
+}
+
+.discardButton:hover:not(:disabled) {
+  border-color: #800000;
+  color: #800000;
+}
+
+/* Yellow by default, maroon on hover (same as "Show More Leads") */
+.saveButton {
+  min-width: 170px;
+  border: 1px solid #ffcc00;
+  background: #ffcc00;
+  color: #000;
+}
+
+.saveButton:hover:not(:disabled) {
+  border-color: #800000;
+  background: #800000;
+  color: #fff;
+}
+
+.discardButton:focus-visible,
+.saveButton:focus-visible {
+  outline: 2px solid #800000;
+  outline-offset: 2px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  color: #fff;
+  font: 500 14px "Poppins", sans-serif;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.ok { background: #1a7f4b; }
+.bad { background: #c0182d; }
+
+/* Loading */
+.loading {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: #800000;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .grid { column-gap: 25px; }
+  .card { padding: 18px 20px; }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .page { padding: 20px 12px 25px; }
+  .topRow { flex-direction: column; }
+  .grid { grid-template-columns: 1fr; padding: 0 4px; }
+  .grid > div:empty { display: none; }
+  .heading h1 { font-size: 23px; }
+  .heading p { font-size: 12px; }
+  .card { padding: 15px 12px; border-radius: 13px; }
+  .actions { gap: 10px; }
+  .actions button { flex: 1; min-width: 0; padding: 0 8px; }
 }

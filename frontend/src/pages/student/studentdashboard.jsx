@@ -10,7 +10,7 @@ const STAGES = [
   { key: "submitted", label: "Application Submitted" },
 ];
 
-// Only dummy data: student name.
+// Dummy name for dashboard display
 const DUMMY_NAME = "MOHAMMED AKSEER VP";
 
 const formatDate = (value) => {
@@ -54,53 +54,68 @@ const StudentDashboard = () => {
     });
   }, []);
 
-  // Download only after successful application submission.
-  const handleDownload = async () => {
-    if (data.status !== "submitted") return;
+  // Download application PDF after successful submission
+ // Download the logged-in student's particular application PDF
 
-    try {
-      setDownloading(true);
+const handleDownload = async () => {
+  if (data.status !== "submitted") {
+    alert("Please submit your application before downloading.");
+    return;
+  }
 
-      const response = await api.get(
-        "/api/student/application/download",
-        {
-          responseType: "blob",
-        }
-      );
+  if (!data.applicationNo) {
+    alert("Application number not found.");
+    return;
+  }
 
-      const blob = new Blob([response.data], {
-        type: "application/pdf",
-      });
+  try {
+    setDownloading(true);
 
-      const url = window.URL.createObjectURL(blob);
+    // Download using Application Number
+    const response = await api.get(
+      `/api/application/download/${encodeURIComponent(
+        data.applicationNo
+      )}`,
+      {
+        responseType: "blob",
+      }
+    );
 
-      const link = document.createElement("a");
+    const blob = new Blob([response.data], {
+      type: "application/pdf",
+    });
 
-      link.href = url;
-
-      link.download = `Application_${
-        data.applicationNo || "form"
-      }.pdf`;
-
-      document.body.appendChild(link);
-
-      link.click();
-
-      link.remove();
-
-      setTimeout(() => {
-        window.URL.revokeObjectURL(url);
-      }, 1000);
-
-    } catch (error) {
-      console.error("Download failed:", error);
-
-      alert("Application download failed. Please try again.");
-
-    } finally {
-      setDownloading(false);
+    if (blob.size === 0) {
+      throw new Error("Downloaded PDF is empty.");
     }
-  };
+
+    // Create PDF download
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Application_${data.applicationNo}.pdf`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Release temporary URL
+    setTimeout(() => {
+      window.URL.revokeObjectURL(url);
+    }, 1000);
+
+  } catch (error) {
+    console.error("Application download failed:", error);
+
+    alert(
+      "Unable to download application. Please check the application number."
+    );
+
+  } finally {
+    setDownloading(false);
+  }
+};
 
   const currentIndex = Math.max(
     STAGES.findIndex((stage) => stage.key === data.status),
@@ -151,7 +166,7 @@ const StudentDashboard = () => {
 
         <div className={styles.card}>
 
-          {/* LEFT */}
+          {/* LEFT SECTION */}
 
           <div className={styles.left}>
             <h2 className={styles.cardTitle}>
@@ -181,6 +196,8 @@ const StudentDashboard = () => {
                 </p>
               </div>
             </div>
+
+            {/* DOWNLOAD BUTTON */}
 
             <div className={styles.downloadWrap}>
               <button
@@ -212,7 +229,7 @@ const StudentDashboard = () => {
             </div>
           </div>
 
-          {/* RIGHT */}
+          {/* RIGHT SECTION */}
 
           <div className={styles.right}>
             <h2 className={styles.cardTitle}>
