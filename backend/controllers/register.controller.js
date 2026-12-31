@@ -122,34 +122,17 @@ const createRegistration = async (req, res) => {
       course,
       password,
       role = "lead",
-      adminSecret,
     } = req.body;
 
     const normalizedRole = role.toString().toLowerCase().trim();
-    if (!VALID_ROLES.includes(normalizedRole)) {
-      console.error("[ERROR] Registration failed: Invalid role ->", role);
-      return res.status(400).json({ error: "Invalid role. Allowed roles: lead, admin, superadmin" });
+    if (normalizedRole !== "lead") {
+      console.error(`[SECURITY] Blocked public self-registration attempt for role: ${role}`);
+      return res.status(403).json({
+        error: "Public registration is only allowed for leads. Admin accounts must be created by a superadmin.",
+      });
     }
 
-    const isAdminRole = normalizedRole === "admin" || normalizedRole === "superadmin";
-
-    if (
-      isAdminRole &&
-      process.env.ADMIN_SECRET &&
-      adminSecret !== process.env.ADMIN_SECRET
-    ) {
-      console.error(`[ERROR] ${normalizedRole} registration failed: Invalid admin secret`);
-      return res.status(403).json({ error: "Invalid admin secret key" });
-    }
-
-    if (isAdminRole) {
-      if (!name || !email || !phone || !password) {
-        console.error(`[ERROR] ${normalizedRole} registration failed: Missing required fields`);
-        return res.status(400).json({
-          error: `${normalizedRole} registration requires: name, email, phone, password`,
-        });
-      }
-    } else if (!name || !email || !phone || !state || !city || !program || !course || !password) {
+    if (!name || !email || !phone || !state || !city || !program || !course || !password) {
       console.error("[ERROR] Lead registration failed: Missing required fields");
       return res.status(400).json({
         error: "All fields are required: name, email, phone, state, city, program, course, password",
@@ -184,11 +167,11 @@ const createRegistration = async (req, res) => {
       name: name.toString().trim(),
       email: cleanEmail,
       phone: phone.toString().trim(),
-      role: normalizedRole,
-      state: state ? state.toString().trim() : "",
-      city: city ? city.toString().trim() : "",
-      program: program ? program.toString().trim() : "",
-      course: course ? course.toString().trim() : "",
+      role: "lead",
+      state: state.toString().trim(),
+      city: city.toString().trim(),
+      program: program.toString().trim(),
+      course: course.toString().trim(),
       password: hashedPassword,
       isEmailVerified: true,
       createdAt: new Date(),
@@ -201,11 +184,11 @@ const createRegistration = async (req, res) => {
     const createdUser = { _id: result.insertedId, ...userData };
     const token = generateToken(createdUser);
 
-    console.log(`[SUCCESS] New ${normalizedRole} registered:`, cleanEmail);
+    console.log("[SUCCESS] New lead registered:", cleanEmail);
     return res.status(201).json({
       message: "Registration saved to MongoDB",
       token,
-      role: normalizedRole,
+      role: "lead",
       data: createdUser,
     });
   } catch (error) {

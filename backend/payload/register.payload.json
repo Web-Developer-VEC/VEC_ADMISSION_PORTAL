@@ -20,8 +20,7 @@
     "method": "POST",
     "endpoint": "/api/student/register",
     "required": ["name", "email", "phone", "state", "city", "program", "course", "password"],
-    "optional": ["role (defaults to lead)"],
-    "note": "Email must be verified via OTP before calling this endpoint.",
+    "note": "Public registration is restricted to role 'lead'. Superadmin is seeded via 'npm run seed:superadmin', and admin accounts are created by superadmin via POST /api/admin/create (see admin.payload.json). Email must be verified via OTP first.",
     "body": {
       "name": "Student Name",
       "email": "student@example.com",
@@ -30,23 +29,7 @@
       "city": "Chennai",
       "program": "UG",
       "course": "B.E Computer Science & Engineering",
-      "password": "StrongPassword@123",
-      "role": "lead"
-    }
-  },
-  "createRegistrationAdmin": {
-    "method": "POST",
-    "endpoint": "/api/student/register",
-    "required": ["name", "email", "phone", "password", "role (admin | superadmin)"],
-    "optional": ["adminSecret (required if ADMIN_SECRET env var is set)", "state", "city", "program", "course"],
-    "note": "Email must be verified via OTP before calling this endpoint.",
-    "body": {
-      "name": "Admin Name",
-      "email": "admin@example.com",
-      "phone": "9000000010",
-      "password": "AdminPassword@123",
-      "role": "admin",
-      "adminSecret": "<ADMIN_SECRET>"
+      "password": "StrongPassword@123"
     }
   },
   "getAllRegistrations": {

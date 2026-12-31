@@ -2,6 +2,11 @@ const express = require("express");
 const router = express.Router();
 const { uploadQueryAttachment } = require("../../middleware/upload.middleware");
 const {
+  preventNoSqlInjection,
+  preventSqlInjection,
+  preventXmlInjection,
+} = require("../../middleware/security");
+const {
   createQuery,
   replyQuery,
   getSingleQuery,
@@ -9,8 +14,22 @@ const {
   getQueriesByEmail,
 } = require("../../controllers/lead_controller/query.controller");
 
-router.post("/create", uploadQueryAttachment, createQuery);
-router.post("/", uploadQueryAttachment, createQuery);
+router.post(
+  "/create",
+  uploadQueryAttachment,
+  preventNoSqlInjection,
+  preventSqlInjection,
+  preventXmlInjection,
+  createQuery
+);
+router.post(
+  "/",
+  uploadQueryAttachment,
+  preventNoSqlInjection,
+  preventSqlInjection,
+  preventXmlInjection,
+  createQuery
+);
 router.post("/reply", replyQuery);
 router.post("/reply/:id", replyQuery);
 router.put("/reply/:id", replyQuery);
