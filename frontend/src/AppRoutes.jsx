@@ -23,7 +23,6 @@ const AppRoutes = () => {
       {/* Public route */}
       <Route path="/" element={<LandingPage />} />
 
-      <Route path="/admin/application-manager" element={<ApplicationManager />} />
       {/* Student routes */}
       {/* <Route element={<ProtectedRoute allowedRoles={["lead"]} />}> */}
       <Route path="/student" element={<StudentDashboard />} />
@@ -32,7 +31,6 @@ const AppRoutes = () => {
       <Route path="/student/myqueries" element={<MyQueries />} />
       <Route path="/student/application" element={<ApplicationForm />} />
       <Route path="/student/dashboard" element={<StudentDashboard/>} />
-      <Route path="/admin/query-manager" element={<QueryManager />} />
 
 
 
@@ -45,6 +43,10 @@ const AppRoutes = () => {
 
       <Route path="/admin/leadprofile" element={<LeadProfile/>}/>
       <Route path="/admin/leadsdetails" element ={< LeadsDetails />} />
+      <Route path="/admin/query-manager" element={<QueryManager />} />
+      <Route path="/admin/application-manager" element={<ApplicationManager />} />
+
+
       
     </Routes>
   );

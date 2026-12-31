@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import api from "../../api/api";
 import Swal from "sweetalert2";
 import styles from "./ApplicationForm.module.css";
@@ -320,7 +321,7 @@ function App() {
     }));
   };
 
- 
+
 
   // Store original selected files
   const updateFile = (e) => {
@@ -332,7 +333,7 @@ function App() {
       ...prev,
       [name]: selectedFiles[0],
     }));
-      markInProgress();
+    markInProgress();
   };
 
   // Validate current step
@@ -776,11 +777,11 @@ function App() {
         formData
       );
       // Mark application as successfully submitted
-    // Store actual backend application details
-markSubmitted(
-  response.data?.data?.applicationNo,
-  response.data?.data?.submittedAt
-);
+      // Store actual backend application details
+      markSubmitted(
+        response.data?.data?.applicationNo,
+        response.data?.data?.submittedAt
+      );
 
       console.log("Backend response:", response.data);
 
@@ -841,6 +842,16 @@ markSubmitted(
           <h2 className={styles.applicationTitle}>
             Application Form
           </h2>
+          <div style={{ marginBottom: "14px", position: "relative" }}>
+            <button
+              type="button"
+              className={styles.dashboardButton}
+              onClick={() => navigate("/student")}
+            >
+              <ArrowLeft size={19} />
+              Go to Dashboard
+            </button>
+          </div>
 
           <p
             className="text-[11px] text-gray-600 sm:text-xs"
@@ -851,67 +862,7 @@ markSubmitted(
         </div>
 
         {/* Progress Stepper */}
-        <div style={{ marginBottom: "16px" }}>
-          <div
-            className="flex items-center justify-between gap-2 overflow-x-auto"
-            style={{ paddingBottom: "4px" }}
-          >
-            {steps.map((item, index) => (
-              <div
-                key={item}
-                className="flex min-w-fit flex-1 items-center"
-              >
-                <div className="flex items-center gap-1.5">
-                  <div
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${index < step
-                      ? "bg-[#E5B900] text-[#A51C30]"
-                      : index === step
-                        ? "bg-[#A51C30] text-white ring-2 ring-[#E5B900]/40"
-                        : "bg-[#E5B900]/20 text-[#A51C30]"
-                      }`}
-                  >
-                    {index < step ? "✓" : index + 1}
-                  </div>
 
-                  <div className="hidden sm:block">
-                    <p className="whitespace-nowrap text-[15.5px] font-semibold text-gray-800">
-                      {item}
-                    </p>
-
-                    <p className="text-[11px] text-gray-500">
-                      {index < step
-                        ? "Completed"
-                        : index === step
-                          ? "Current Stage"
-                          : "Pending"}
-                    </p>
-                  </div>
-                </div>
-
-                {index !== steps.length - 1 && (
-                  <div
-                    className="h-[3px] min-w-3 flex-1 overflow-hidden rounded-full bg-[#E5B900]/25"
-                    style={{
-                      marginLeft: "8px",
-                      marginRight: "8px",
-                    }}
-                  >
-                    <div
-                      className="h-full rounded-full bg-[#A51C30] transition-all duration-500"
-                      style={{ width: index < step ? "100%" : "0%" }}
-                    />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div className="sm:hidden" style={{ marginTop: "8px" }}>
-            <p className="text-[15.5px] font-semibold text-[#A51C30]">
-              Step {step + 1} of 4: {steps[step]}
-            </p>
-          </div>
-        </div>
 
         <form onSubmit={handleSubmit}>
           {/* STEP 1: PERSONAL DETAILS */}
