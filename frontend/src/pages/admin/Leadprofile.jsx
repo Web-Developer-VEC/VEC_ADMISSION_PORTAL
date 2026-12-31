@@ -43,7 +43,7 @@ const DEFAULT_LEAD = {
     { label: "Unverified", reached: true },
     { label: "Verified", reached: false },
     { label: "Application Started", reached: true, count: 1 },
-    { label: "Payment Approved", reached: true, count: 1 },
+    { label: "Application In Progress", reached: true, count: 1 },
     { label: "Application Submitted", reached: true, count: 1 },
     { label: "Enrolments", reached: false },
   ],

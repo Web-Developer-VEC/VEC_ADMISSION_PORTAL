@@ -267,7 +267,7 @@ const MyQueries = () => {
           <button
             type="button"
             onClick={() => navigate(DASHBOARD_PATH)}
-            className={`inline-flex items-center gap-2 shrink-0 bg-white border border-[#e6e0e1] rounded-lg shadow-[0_1px_2px_rgba(30,5,10,0.04)] !px-[clamp(14px,1.1vw,24px)] !py-[clamp(8px,0.6vw,13px)] !mt-[clamp(8px,0.9vw,18px)] text-[clamp(12px,0.82vw,18px)] font-semibold text-[#7a1c27] cursor-pointer hover:bg-[#fdf6f7] transition-colors ${focusRing}`}
+            className={`inline-flex items-center gap-2 shrink-0 bg-white border border-[#e6e0e1] rounded-lg shadow-[0_1px_2px_rgba(30,5,10,0.04)] !px-[clamp(14px,1.1vw,24px)] !py-[clamp(8px,0.6vw,13px)] !mt-[clamp(8px,0.9vw,18px)] text-[clamp(12px,0.82vw,18px)] font-semibold text-[#7a1c27] cursor-pointer hover:bg-[#7a1c27] hover:text-white transition-colors ${focusRing}`}
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Back to Dashboard
