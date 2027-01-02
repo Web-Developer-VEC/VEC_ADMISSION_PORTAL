@@ -11,7 +11,7 @@ const STAGES = [
 ];
 
 // Dummy name for dashboard display
-const DUMMY_NAME = "MOHAMMED AKSEER VP";
+const DUMMY_NAME = "Jasim Saad P A";
 
 const formatDate = (value) => {
   if (!value) return "—";
